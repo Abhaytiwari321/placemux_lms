@@ -14,6 +14,7 @@ import DashboardLayout from "./layouts/DashboardLayout";
 import StudentDashboard from "./pages/student/StudentDashboard";
 import StudentLearn from "./pages/student/StudentLearn";
 import StudentAssignments from "./pages/student/StudentAssignments";
+import StudentAssignmentView from "./pages/student/StudentAssignmentView";
 import StudentProfile from "./pages/student/StudentProfile";
 
 // Instructor Pages
@@ -21,6 +22,8 @@ import InstructorDashboard from "./pages/instructor/InstructorDashboard";
 import InstructorStudents from "./pages/instructor/InstructorStudents";
 import InstructorAssignments from "./pages/instructor/InstructorAssignments";
 import CreateAssignment from "./pages/instructor/CreateAssignment";
+import EditAssignment from "./pages/instructor/EditAssignment";
+import ViewSubmissions from "./pages/instructor/ViewSubmissions";
 import InstructorProfile from "./pages/instructor/InstructorProfile";
 
 // Admin Pages
@@ -73,6 +76,7 @@ function App() {
             <Route index element={<StudentDashboard />} />
             <Route path="learn" element={<StudentLearn />} />
             <Route path="assignments" element={<StudentAssignments />} />
+            <Route path="assignments/:id" element={<StudentAssignmentView />} />
             <Route path="profile" element={<StudentProfile />} />
           </Route>
 
@@ -89,6 +93,8 @@ function App() {
             <Route path="students" element={<InstructorStudents />} />
             <Route path="assignments" element={<InstructorAssignments />} />
             <Route path="assignments/create" element={<CreateAssignment />} />
+            <Route path="assignments/edit/:id" element={<EditAssignment />} />
+            <Route path="assignments/:id/submissions" element={<ViewSubmissions />} />
             <Route path="profile" element={<InstructorProfile />} />
           </Route>
 

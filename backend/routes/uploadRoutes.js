@@ -40,13 +40,15 @@ const upload = multer({
 });
 
 // Upload file to Cloudinary
-const uploadToCloudinary = (fileBuffer, fileName, folder) => {
+const uploadToCloudinary = (fileBuffer, fileName, folder, resourceType = "auto") => {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
       {
         folder: folder,
-        resource_type: "auto",
-        public_id: fileName.split(".")[0], // Remove extension
+        resource_type: resourceType,
+        public_id: fileName, // Keep full filename
+        use_filename: true,
+        unique_filename: true
       },
       (error, result) => {
         if (error) {
@@ -164,6 +166,7 @@ router.post("/assignment", upload.single("file"), async (req, res) => {
       req.file.buffer,
       req.file.originalname,
       "lms_assignments",
+      "auto" // Changed from 'raw' to 'auto' to allow Cloudinary to handle PDFs correctly
     );
 
     console.log("File uploaded successfully:", {

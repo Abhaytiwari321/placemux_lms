@@ -144,6 +144,14 @@ const InstructorAssignments = () => {
                 <div className="assignment-actions">
                   <button
                     className="icon-btn-sm"
+                    onClick={() => navigate(`/instructor/assignments/edit/${assignment._id}`)}
+                    title="Edit"
+                    style={{ marginRight: '4px' }}
+                  >
+                    <Edit2 size={16} />
+                  </button>
+                  <button
+                    className="icon-btn-sm"
                     onClick={() => handleDelete(assignment._id)}
                     title="Delete"
                   >
@@ -170,7 +178,7 @@ const InstructorAssignments = () => {
               <div className="assignment-card-footer">
                 <button
                   className="btn btn-ghost btn-sm w-full"
-                  onClick={() => alert("Details coming soon!")}
+                  onClick={() => navigate(`/instructor/assignments/${assignment._id}/submissions`)}
                 >
                   View Submissions <ChevronRight size={14} />
                 </button>

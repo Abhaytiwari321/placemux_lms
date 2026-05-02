@@ -519,8 +519,8 @@ select:focus {
 
 /* PrimeReact Theme Overrides */
 :root {
-  --primary: 3b82f6;
-  --primary-500: 3b82f6;
+  --primary: #3b82f6;
+  --primary-500: #3b82f6;
   --surface-ground: var(--bg-secondary);
   --surface-section: var(--bg-main);
   --text-color: var(--text-main);

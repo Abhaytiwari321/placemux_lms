@@ -1,0 +1,90 @@
+.timeline-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  transition: var(--transition);
+}
+
+.timeline-item:hover {
+  border-color: var(--primary-light);
+  transform: translateY(-2px);
+}
+
+.timeline-item.active {
+  background-color: rgba(59, 130, 246, 0.05);
+  border-color: var(--primary);
+}
+
+.timeline-item.active svg {
+  color: var(--primary);
+}
+
+.timeline-item.danger {
+  background-color: rgba(239, 68, 68, 0.05);
+  border-color: #ef4444;
+}
+
+.timeline-item.danger svg {
+  color: #ef4444;
+}
+
+.timeline-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.timeline-info .label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.timeline-info .value {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.success-icon-wrap {
+  animation: scaleIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.student-assignment-page .form-section {
+  animation: slideUp 0.4s ease-out forwards;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Override for small screens */
+@media (max-width: 640px) {
+  .timeline-item {
+    padding: 1rem;
+  }
+}

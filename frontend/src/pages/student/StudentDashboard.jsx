@@ -1,17 +1,14 @@
 import { useState, useEffect } from 'react';
-import { Calendar as CalendarIcon, Bell, ChevronRight, X, ChevronLeft, ArrowRight, TrendingUp } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Calendar as CalendarIcon, Bell, ChevronRight, ChevronLeft, ArrowRight, TrendingUp } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import './StudentDashboard.css';
 
 const StudentDashboard = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [selectedDate, setSelectedDate] = useState(new Date());
-  const [selectedAssignment, setSelectedAssignment] = useState(null);
-  const [submissionMode, setSubmissionMode] = useState(false);
-  const [githubLink, setGithubLink] = useState('');
-  const [liveLink, setLiveLink] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [dbAssignments, setDbAssignments] = useState([]);
 
   useEffect(() => {
@@ -53,7 +50,7 @@ const StudentDashboard = () => {
     });
     
     if (assignment) {
-      setSelectedAssignment(assignment);
+      navigate(`/student/assignments/${assignment._id}`, { state: { assignment } });
     }
   };
 
@@ -63,25 +60,6 @@ const StudentDashboard = () => {
 
   const prevMonth = () => {
     setSelectedDate(new Date(year, month - 1, 1));
-  };
-
-  const closeAssignmentModal = () => {
-    setSelectedAssignment(null);
-    setSubmissionMode(false);
-    setGithubLink('');
-    setLiveLink('');
-  };
-
-  const handleMockSubmit = (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    // Mock a submission delay
-    setTimeout(() => {
-      setIsSubmitting(false);
-      closeAssignmentModal();
-      // Use native alert or toast for mock success
-      alert("✅ Assignment submitted successfully!");
-    }, 1200);
   };
 
   return (
@@ -163,7 +141,7 @@ const StudentDashboard = () => {
                     <h4>{assignment.title}</h4>
                     <p>Assignment</p>
                   </div>
-                  <button className="btn btn-outline btn-sm" onClick={() => setSelectedAssignment(assignment)}>
+                  <button className="btn btn-outline btn-sm" onClick={() => navigate(`/student/assignments/${assignment._id}`, { state: { assignment } })}>
                     View
                   </button>
                 </div>
@@ -224,68 +202,6 @@ const StudentDashboard = () => {
         </motion.div>
       </div>
 
-      {/* Assignment Modal */}
-      {selectedAssignment && (
-        <div className="modal-overlay" onClick={closeAssignmentModal}>
-          <div className="modal-content" onClick={e => e.stopPropagation()}>
-            <div className="modal-header">
-              <h2>{submissionMode ? 'Submit Assignment' : 'Assignment Details'}</h2>
-              <button className="modal-close" onClick={closeAssignmentModal}>
-                <X size={24} />
-              </button>
-            </div>
-            
-            {!submissionMode ? (
-              <>
-                <div className="modal-body">
-                  <div className="badge badge-warning mb-4">Deadline: {new Date(selectedAssignment.endDate).toLocaleDateString()}</div>
-                  <h3 className="text-lg font-semibold text-main mb-4">{selectedAssignment.title}</h3>
-                  <div className="quill-content-display mb-4" dangerouslySetInnerHTML={{ __html: selectedAssignment.description }}></div>
-                </div>
-                <div className="modal-footer">
-                  <button className="btn btn-outline" onClick={closeAssignmentModal}>Close</button>
-                  <button className="btn btn-primary" onClick={() => setSubmissionMode(true)}>
-                    Start Assignment <ArrowRight size={16} style={{marginLeft: '4px'}} />
-                  </button>
-                </div>
-              </>
-            ) : (
-              <form onSubmit={handleMockSubmit}>
-                <div className="modal-body">
-                  <h3 className="text-lg font-semibold text-main mb-4">{selectedAssignment.title}</h3>
-                  <div className="input-group">
-                    <label className="input-label">GitHub Repository Link *</label>
-                    <input 
-                      type="url" 
-                      className="input-field" 
-                      required 
-                      placeholder="https://github.com/username/repo"
-                      value={githubLink}
-                      onChange={e => setGithubLink(e.target.value)}
-                    />
-                  </div>
-                  <div className="input-group mt-4">
-                    <label className="input-label">Live Deployment Link (Optional)</label>
-                    <input 
-                      type="url" 
-                      className="input-field" 
-                      placeholder="https://my-app.vercel.app"
-                      value={liveLink}
-                      onChange={e => setLiveLink(e.target.value)}
-                    />
-                  </div>
-                </div>
-                <div className="modal-footer">
-                  <button type="button" className="btn btn-outline" onClick={() => setSubmissionMode(false)} disabled={isSubmitting}>Back</button>
-                  <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
-                    {isSubmitting ? 'Submitting...' : 'Submit Work'}
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
     </motion.div>
   );
 };

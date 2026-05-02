@@ -18,7 +18,8 @@ const assignmentSchema = new mongoose.Schema({
   batch: { type: String, required: true },
   startDate: { type: Date, required: true },
   endDate: { type: Date, required: true },
-  attachmentUrl: { type: String, default: "" }, // Cloudinary URL
+  attachmentUrl: { type: String, default: "" }, // Cloudinary URL (legacy)
+  attachmentUrls: [{ url: String, name: String }], // Array of attachments
   submissionFields: [submissionFieldSchema], // Configuration of what students need to submit
   instructorId: { type: String, default: "mock-instructor" }, // Using mock id for now
   createdAt: { type: Date, default: Date.now },

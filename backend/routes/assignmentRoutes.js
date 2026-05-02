@@ -33,6 +33,7 @@ router.post("/", async (req, res) => {
     startDate,
     endDate,
     attachmentUrl,
+    attachmentUrls,
     submissionFields,
   } = req.body;
 
@@ -48,6 +49,7 @@ router.post("/", async (req, res) => {
     startDate,
     endDate,
     attachmentUrl: attachmentUrl || "",
+    attachmentUrls: attachmentUrls || [],
     submissionFields: submissionFields || [],
   });
 
@@ -73,6 +75,7 @@ router.put("/:id", async (req, res) => {
       startDate,
       endDate,
       attachmentUrl,
+      attachmentUrls,
       submissionFields,
     } = req.body;
 
@@ -82,6 +85,7 @@ router.put("/:id", async (req, res) => {
     if (startDate) assignment.startDate = startDate;
     if (endDate) assignment.endDate = endDate;
     if (attachmentUrl !== undefined) assignment.attachmentUrl = attachmentUrl;
+    if (attachmentUrls !== undefined) assignment.attachmentUrls = attachmentUrls;
     if (submissionFields) assignment.submissionFields = submissionFields;
     assignment.updatedAt = new Date();
 

@@ -1,10 +1,10 @@
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { 
-  LayoutDashboard, 
-  BookOpen, 
-  User, 
-  Users, 
+import {
+  LayoutDashboard,
+  BookOpen,
+  User,
+  Users,
   LogOut,
   Settings,
   Bell,
@@ -42,7 +42,6 @@ const DashboardLayout = ({ role }) => {
     student: [
       { path: '/student', label: 'Dashboard', icon: <LayoutDashboard size={18} />, exact: true },
       { path: '/student/learn', label: 'Learn', icon: <BookOpen size={18} /> },
-      { path: '/student/assignments', label: 'Assignments', icon: <FileText size={18} /> },
     ],
     instructor: [
       { path: '/instructor', label: 'Dashboard', icon: <LayoutDashboard size={18} />, exact: true },
@@ -69,7 +68,7 @@ const DashboardLayout = ({ role }) => {
               <h2>Placemux</h2>
             </div>
           </div>
-          
+
           <nav className="top-navbar-center">
             {links.map((link) => (
               <NavLink
@@ -83,16 +82,16 @@ const DashboardLayout = ({ role }) => {
               </NavLink>
             ))}
           </nav>
-          
+
           <div className="top-navbar-right">
             <button className="icon-btn notification-btn" onClick={() => alert("No new notifications")}>
               <Bell size={20} />
               <span className="notification-dot">3</span>
             </button>
-            
+
             <div className="user-dropdown-container" ref={dropdownRef}>
-              <div 
-                className="user-dropdown" 
+              <div
+                className="user-dropdown"
                 onClick={() => setDropdownOpen(!dropdownOpen)}
               >
                 <div className="avatar-small">{user?.name?.charAt(0) || 'U'}</div>
@@ -102,17 +101,17 @@ const DashboardLayout = ({ role }) => {
                 </div>
                 <ChevronDown size={16} className="dropdown-icon" />
               </div>
-              
+
               {dropdownOpen && (
                 <div className="dropdown-menu">
-                  <div 
+                  <div
                     className="dropdown-item"
                     onClick={() => { setDropdownOpen(false); navigate(`/${role}/profile`); }}
                   >
                     <User size={16} /> Profile
                   </div>
                   <div className="dropdown-divider"></div>
-                  <div 
+                  <div
                     className="dropdown-item text-danger"
                     onClick={() => { setDropdownOpen(false); handleLogout(); }}
                   >

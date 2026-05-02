@@ -1,16 +1,17 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   FileText, Search, Calendar, CheckCircle, Clock, 
-  ChevronRight, ArrowRight, X, ExternalLink
+  ChevronRight, ArrowRight, ExternalLink
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import './StudentAssignments.css';
 
 const StudentAssignments = () => {
+  const navigate = useNavigate();
   const [assignments, setAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('all'); // all, pending, submitted
-  const [selectedAssignment, setSelectedAssignment] = useState(null);
 
   useEffect(() => {
     fetch('http://localhost:5000/api/assignments')
@@ -93,7 +94,10 @@ const StudentAssignments = () => {
                 </div>
               </div>
               <div className="assignment-item-actions">
-                <button className="btn btn-primary btn-sm" onClick={() => setSelectedAssignment(assignment)}>
+                <button 
+                  className="btn btn-primary btn-sm" 
+                  onClick={() => navigate(`/student/assignments/${assignment._id}`, { state: { assignment } })}
+                >
                   View Details <ArrowRight size={14} />
                 </button>
               </div>
@@ -108,36 +112,6 @@ const StudentAssignments = () => {
         </div>
       )}
 
-      {selectedAssignment && (
-        <div className="modal-overlay" onClick={() => setSelectedAssignment(null)}>
-          <div className="modal-content" onClick={e => e.stopPropagation()}>
-            <div className="modal-header">
-              <h2>Assignment Details</h2>
-              <button className="modal-close" onClick={() => setSelectedAssignment(null)}>
-                <X size={24} />
-              </button>
-            </div>
-            <div className="modal-body">
-              <div className="badge badge-warning mb-4">Deadline: {new Date(selectedAssignment.endDate).toLocaleDateString()}</div>
-              <h3 className="text-xl font-bold mb-4">{selectedAssignment.title}</h3>
-              <div className="description-content" dangerouslySetInnerHTML={{ __html: selectedAssignment.description }}></div>
-              
-              {selectedAssignment.videoUrl && (
-                <div className="video-section mt-6">
-                  <h4 className="font-semibold mb-2">Reference Video</h4>
-                  <a href={selectedAssignment.videoUrl} target="_blank" rel="noopener noreferrer" className="video-link">
-                    Watch Video Lesson <ExternalLink size={14} />
-                  </a>
-                </div>
-              )}
-            </div>
-            <div className="modal-footer">
-              <button className="btn btn-outline" onClick={() => setSelectedAssignment(null)}>Close</button>
-              <button className="btn btn-primary">Submit Assignment</button>
-            </div>
-          </div>
-        </div>
-      )}
     </motion.div>
   );
 };

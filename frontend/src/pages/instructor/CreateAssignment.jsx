@@ -5,7 +5,7 @@ import { Editor } from "primereact/editor";
 import "primereact/resources/themes/lara-light-blue/theme.css";
 import "primereact/resources/primereact.css";
 import "primeicons/primeicons.css";
-import { ArrowLeft, Plus, Trash2, Upload } from "lucide-react";
+import { ArrowLeft, Plus, Trash2, Upload, X } from "lucide-react";
 import { motion } from "framer-motion";
 import ErrorBoundary from "../../components/ErrorBoundary";
 import "./CreateAssignment.css";
@@ -23,6 +23,7 @@ const CreateAssignment = () => {
     startDate: "",
     endDate: "",
     attachmentUrl: "",
+    attachmentUrls: [],
     submissionFields: [],
   });
 
@@ -150,7 +151,7 @@ const CreateAssignment = () => {
         const data = await res.json();
         setFormData((prev) => ({
           ...prev,
-          attachmentUrl: data.url,
+          attachmentUrls: [...(prev.attachmentUrls || []), { url: data.url, name: data.fileName || data.url.split('/').pop() }],
         }));
         toast.success("File uploaded successfully!", {
           icon: "📎",
@@ -165,6 +166,13 @@ const CreateAssignment = () => {
     } finally {
       setUploadingFile(false);
     }
+  };
+
+  const removeAttachment = (index) => {
+    setFormData((prev) => ({
+      ...prev,
+      attachmentUrls: prev.attachmentUrls.filter((_, i) => i !== index),
+    }));
   };
 
   const validateForm = () => {
@@ -382,7 +390,8 @@ const CreateAssignment = () => {
             </div>
 
             <div className="form-group">
-              <label className="label">Upload File to Cloudinary</label>
+              <label className="label">Upload Files to Cloudinary</label>
+              
               <div className="file-upload-area">
                 <input
                   type="file"
@@ -401,24 +410,26 @@ const CreateAssignment = () => {
                     <>
                       <Upload size={24} />
                       <span>Click to upload or drag & drop</span>
-                      <small>PDF, ZIP, or other files</small>
+                      <small>PDF, ZIP, DOCX, or other files</small>
                     </>
                   )}
                 </label>
               </div>
-              {formData.attachmentUrl && (
-                <div className="uploaded-file">
-                  <span>✓ File uploaded successfully</span>
-                  <a
-                    href={formData.attachmentUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="file-link"
-                  >
-                    View File
-                  </a>
+
+              {/* Multiple attachmentUrls */}
+              {formData.attachmentUrls && formData.attachmentUrls.map((att, idx) => (
+                <div key={idx} className="uploaded-file" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <span className="text-success">✓ File attached:</span>
+                    <a href={att.url} target="_blank" rel="noopener noreferrer" className="file-link">
+                      {att.name || att.url.split('/').pop().split('?')[0] || 'View File'}
+                    </a>
+                  </div>
+                  <button type="button" className="btn-delete" onClick={() => removeAttachment(idx)} title="Remove attachment">
+                    <X size={18} /> Remove
+                  </button>
                 </div>
-              )}
+              ))}
             </div>
           </div>
 
