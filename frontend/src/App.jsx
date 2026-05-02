@@ -1,0 +1,83 @@
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
+
+import Login from './pages/Login';
+import DashboardLayout from './layouts/DashboardLayout';
+
+// Student Pages
+import StudentDashboard from './pages/student/StudentDashboard';
+import StudentLearn from './pages/student/StudentLearn';
+import StudentProfile from './pages/student/StudentProfile';
+
+// Instructor Pages
+import InstructorDashboard from './pages/instructor/InstructorDashboard';
+import InstructorStudents from './pages/instructor/InstructorStudents';
+import InstructorProfile from './pages/instructor/InstructorProfile';
+
+// Admin Pages
+import AdminDashboard from './pages/admin/AdminDashboard';
+import AdminUsers from './pages/admin/AdminUsers';
+import AdminSettings from './pages/admin/AdminSettings';
+
+const ProtectedRoute = ({ children, allowedRoles }) => {
+  const { user } = useAuth();
+  
+  if (!user) {
+    return <Navigate to="/" replace />;
+  }
+  
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    return <Navigate to={`/${user.role}`} replace />;
+  }
+  
+  return children;
+};
+
+function App() {
+  return (
+    <AuthProvider>
+      <Router>
+        <Routes>
+          <Route path="/" element={<Login />} />
+          
+          {/* Student Routes */}
+          <Route path="/student" element={
+            <ProtectedRoute allowedRoles={['student']}>
+              <DashboardLayout role="student" />
+            </ProtectedRoute>
+          }>
+            <Route index element={<StudentDashboard />} />
+            <Route path="learn" element={<StudentLearn />} />
+            <Route path="profile" element={<StudentProfile />} />
+          </Route>
+
+          {/* Instructor Routes */}
+          <Route path="/instructor" element={
+            <ProtectedRoute allowedRoles={['instructor']}>
+              <DashboardLayout role="instructor" />
+            </ProtectedRoute>
+          }>
+            <Route index element={<InstructorDashboard />} />
+            <Route path="students" element={<InstructorStudents />} />
+            <Route path="profile" element={<InstructorProfile />} />
+          </Route>
+
+          {/* Admin Routes */}
+          <Route path="/admin" element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <DashboardLayout role="admin" />
+            </ProtectedRoute>
+          }>
+            <Route index element={<AdminDashboard />} />
+            <Route path="users" element={<AdminUsers />} />
+            <Route path="settings" element={<AdminSettings />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Router>
+    </AuthProvider>
+  );
+}
+
+export default App;

@@ -1,0 +1,242 @@
+.learn-container {
+  display: flex;
+  flex-direction: column;
+}
+
+.mb-6 { margin-bottom: 1.5rem; }
+.mb-8 { margin-bottom: 2rem; }
+.mt-4 { margin-top: 1rem; }
+
+.learn-controls-wrapper {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.search-box {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  position: absolute;
+  left: 1rem;
+  color: var(--text-muted);
+}
+
+.search-input {
+  width: 100%;
+  padding: 0.75rem 1rem 0.75rem 2.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  outline: none;
+  background: var(--bg-card);
+  transition: var(--transition);
+  font-size: 14px;
+  box-shadow: var(--shadow-xs);
+}
+
+.search-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-50);
+}
+
+.filter-btn {
+  background: var(--bg-card);
+  box-shadow: var(--shadow-xs);
+}
+
+.filter-chips {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+}
+
+.filter-chips::-webkit-scrollbar {
+  height: 4px;
+}
+
+.chip {
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-full);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-weight: 500;
+  font-size: 13px;
+  white-space: nowrap;
+  transition: var(--transition);
+  box-shadow: var(--shadow-xs);
+}
+
+.chip:hover {
+  border-color: var(--primary-light);
+  color: var(--text-main);
+  background-color: var(--bg-hover);
+}
+
+.chip.active {
+  background-color: var(--text-main);
+  border-color: var(--text-main);
+  color: white;
+}
+
+.content-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.horizontal-content-card {
+  display: flex;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+  overflow: hidden;
+}
+
+.horizontal-content-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--primary-light);
+}
+
+.card-thumbnail {
+  width: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: white;
+}
+
+.card-thumbnail.lecture {
+  background: linear-gradient(135deg, #4f46e5, #818cf8);
+}
+
+.card-thumbnail.assignment {
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+}
+
+.card-thumbnail.resource {
+  background: linear-gradient(135deg, #10b981, #34d399);
+}
+
+.card-main-info {
+  flex: 1;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-tags-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.card-date {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.card-item-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 0.5rem;
+}
+
+.card-item-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 1rem;
+}
+
+.card-mini-tags {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+.mini-tag {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 0.125rem 0.5rem;
+  background-color: var(--bg-hover);
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+}
+
+.card-action-area {
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid var(--border-light);
+  background-color: var(--bg-main);
+}
+
+.empty-state-modern {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  background-color: var(--bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--border-color);
+  text-align: center;
+}
+
+.empty-icon-wrap {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: var(--bg-hover);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.empty-state-modern h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 0.5rem;
+}
+
+.empty-state-modern p {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+@media (max-width: 768px) {
+  .horizontal-content-card {
+    flex-direction: column;
+  }
+  
+  .card-thumbnail {
+    width: 100%;
+    height: 120px;
+  }
+  
+  .card-action-area {
+    border-left: none;
+    border-top: 1px solid var(--border-light);
+    width: 100%;
+  }
+  
+  .card-action-area button {
+    width: 100%;
+  }
+}
