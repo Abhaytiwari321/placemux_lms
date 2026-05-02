@@ -1,18 +1,28 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
+
+const submissionFieldSchema = new mongoose.Schema(
+  {
+    _id: mongoose.Schema.Types.ObjectId,
+    name: { type: String, required: true }, // 'github', 'live', 'other', 'attachment'
+    label: { type: String, required: true }, // Display label
+    type: { type: String, required: true }, // 'link', 'file'
+    required: { type: Boolean, default: false },
+    placeholder: { type: String, default: "" },
+  },
+  { _id: false },
+);
 
 const assignmentSchema = new mongoose.Schema({
   title: { type: String, required: true },
-  description: { type: String, required: true },
+  description: { type: String, required: true }, // Rich HTML from Quill
   batch: { type: String, required: true },
   startDate: { type: Date, required: true },
   endDate: { type: Date, required: true },
-  githubLink: { type: String, default: '' },
-  liveLink: { type: String, default: '' },
-  otherLink: { type: String, default: '' },
-  requireGithub: { type: Boolean, default: false },
-  videoUrl: { type: String, default: '' },
-  instructorId: { type: String, default: 'mock-instructor' }, // Using mock id for now
+  attachmentUrl: { type: String, default: "" }, // Cloudinary URL
+  submissionFields: [submissionFieldSchema], // Configuration of what students need to submit
+  instructorId: { type: String, default: "mock-instructor" }, // Using mock id for now
   createdAt: { type: Date, default: Date.now },
+  updatedAt: { type: Date, default: Date.now },
 });
 
-module.exports = mongoose.model('Assignment', assignmentSchema);
+module.exports = mongoose.model("Assignment", assignmentSchema);

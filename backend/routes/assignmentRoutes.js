@@ -1,9 +1,9 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const Assignment = require('../models/Assignment');
+const Assignment = require("../models/Assignment");
 
 // Get all assignments
-router.get('/', async (req, res) => {
+router.get("/", async (req, res) => {
   try {
     const assignments = await Assignment.find().sort({ createdAt: -1 });
     res.json(assignments);
@@ -12,19 +12,43 @@ router.get('/', async (req, res) => {
   }
 });
 
+// Get assignment by ID
+router.get("/:id", async (req, res) => {
+  try {
+    const assignment = await Assignment.findById(req.params.id);
+    if (!assignment)
+      return res.status(404).json({ message: "Assignment not found" });
+    res.json(assignment);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 // Create new assignment
-router.post('/', async (req, res) => {
+router.post("/", async (req, res) => {
+  const {
+    title,
+    description,
+    batch,
+    startDate,
+    endDate,
+    attachmentUrl,
+    submissionFields,
+  } = req.body;
+
+  // Validate required fields
+  if (!title || !description || !batch || !startDate || !endDate) {
+    return res.status(400).json({ message: "Missing required fields" });
+  }
+
   const assignment = new Assignment({
-    title: req.body.title,
-    description: req.body.description,
-    batch: req.body.batch,
-    startDate: req.body.startDate,
-    endDate: req.body.endDate,
-    githubLink: req.body.githubLink,
-    liveLink: req.body.liveLink,
-    otherLink: req.body.otherLink,
-    requireGithub: req.body.requireGithub,
-    videoUrl: req.body.videoUrl,
+    title,
+    description,
+    batch,
+    startDate,
+    endDate,
+    attachmentUrl: attachmentUrl || "",
+    submissionFields: submissionFields || [],
   });
 
   try {
@@ -35,14 +59,48 @@ router.post('/', async (req, res) => {
   }
 });
 
-// Delete an assignment
-router.delete('/:id', async (req, res) => {
+// Update assignment
+router.put("/:id", async (req, res) => {
   try {
     const assignment = await Assignment.findById(req.params.id);
-    if (!assignment) return res.status(404).json({ message: 'Assignment not found' });
-    
+    if (!assignment)
+      return res.status(404).json({ message: "Assignment not found" });
+
+    const {
+      title,
+      description,
+      batch,
+      startDate,
+      endDate,
+      attachmentUrl,
+      submissionFields,
+    } = req.body;
+
+    if (title) assignment.title = title;
+    if (description) assignment.description = description;
+    if (batch) assignment.batch = batch;
+    if (startDate) assignment.startDate = startDate;
+    if (endDate) assignment.endDate = endDate;
+    if (attachmentUrl !== undefined) assignment.attachmentUrl = attachmentUrl;
+    if (submissionFields) assignment.submissionFields = submissionFields;
+    assignment.updatedAt = new Date();
+
+    const updatedAssignment = await assignment.save();
+    res.json(updatedAssignment);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+});
+
+// Delete an assignment
+router.delete("/:id", async (req, res) => {
+  try {
+    const assignment = await Assignment.findById(req.params.id);
+    if (!assignment)
+      return res.status(404).json({ message: "Assignment not found" });
+
     await assignment.deleteOne();
-    res.json({ message: 'Assignment deleted successfully' });
+    res.json({ message: "Assignment deleted successfully" });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

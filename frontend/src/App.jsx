@@ -1,53 +1,75 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+import { Toaster } from "react-hot-toast";
+import { AuthProvider, useAuth } from "./context/AuthContext";
 
-import Login from './pages/Login';
-import DashboardLayout from './layouts/DashboardLayout';
+import Login from "./pages/Login";
+import DashboardLayout from "./layouts/DashboardLayout";
 
 // Student Pages
-import StudentDashboard from './pages/student/StudentDashboard';
-import StudentLearn from './pages/student/StudentLearn';
-import StudentAssignments from './pages/student/StudentAssignments';
-import StudentProfile from './pages/student/StudentProfile';
+import StudentDashboard from "./pages/student/StudentDashboard";
+import StudentLearn from "./pages/student/StudentLearn";
+import StudentAssignments from "./pages/student/StudentAssignments";
+import StudentProfile from "./pages/student/StudentProfile";
 
 // Instructor Pages
-import InstructorDashboard from './pages/instructor/InstructorDashboard';
-import InstructorStudents from './pages/instructor/InstructorStudents';
-import InstructorAssignments from './pages/instructor/InstructorAssignments';
-import InstructorProfile from './pages/instructor/InstructorProfile';
+import InstructorDashboard from "./pages/instructor/InstructorDashboard";
+import InstructorStudents from "./pages/instructor/InstructorStudents";
+import InstructorAssignments from "./pages/instructor/InstructorAssignments";
+import CreateAssignment from "./pages/instructor/CreateAssignment";
+import InstructorProfile from "./pages/instructor/InstructorProfile";
 
 // Admin Pages
-import AdminDashboard from './pages/admin/AdminDashboard';
-import AdminUsers from './pages/admin/AdminUsers';
-import AdminSettings from './pages/admin/AdminSettings';
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminUsers from "./pages/admin/AdminUsers";
+import AdminSettings from "./pages/admin/AdminSettings";
 
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const { user } = useAuth();
-  
+
   if (!user) {
     return <Navigate to="/" replace />;
   }
-  
+
   if (allowedRoles && !allowedRoles.includes(user.role)) {
     return <Navigate to={`/${user.role}`} replace />;
   }
-  
+
   return children;
 };
 
 function App() {
   return (
     <AuthProvider>
+      <Toaster
+        position="top-right"
+        reverseOrder={false}
+        gutter={8}
+        toastOptions={{
+          duration: 4000,
+          style: {
+            background: "#363636",
+            color: "#fff",
+          },
+        }}
+      />
       <Router>
         <Routes>
           <Route path="/" element={<Login />} />
-          
+
           {/* Student Routes */}
-          <Route path="/student" element={
-            <ProtectedRoute allowedRoles={['student']}>
-              <DashboardLayout role="student" />
-            </ProtectedRoute>
-          }>
+          <Route
+            path="/student"
+            element={
+              <ProtectedRoute allowedRoles={["student"]}>
+                <DashboardLayout role="student" />
+              </ProtectedRoute>
+            }
+          >
             <Route index element={<StudentDashboard />} />
             <Route path="learn" element={<StudentLearn />} />
             <Route path="assignments" element={<StudentAssignments />} />
@@ -55,23 +77,30 @@ function App() {
           </Route>
 
           {/* Instructor Routes */}
-          <Route path="/instructor" element={
-            <ProtectedRoute allowedRoles={['instructor']}>
-              <DashboardLayout role="instructor" />
-            </ProtectedRoute>
-          }>
+          <Route
+            path="/instructor"
+            element={
+              <ProtectedRoute allowedRoles={["instructor"]}>
+                <DashboardLayout role="instructor" />
+              </ProtectedRoute>
+            }
+          >
             <Route index element={<InstructorDashboard />} />
             <Route path="students" element={<InstructorStudents />} />
             <Route path="assignments" element={<InstructorAssignments />} />
+            <Route path="assignments/create" element={<CreateAssignment />} />
             <Route path="profile" element={<InstructorProfile />} />
           </Route>
 
           {/* Admin Routes */}
-          <Route path="/admin" element={
-            <ProtectedRoute allowedRoles={['admin']}>
-              <DashboardLayout role="admin" />
-            </ProtectedRoute>
-          }>
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute allowedRoles={["admin"]}>
+                <DashboardLayout role="admin" />
+              </ProtectedRoute>
+            }
+          >
             <Route index element={<AdminDashboard />} />
             <Route path="users" element={<AdminUsers />} />
             <Route path="settings" element={<AdminSettings />} />
