@@ -14,40 +14,28 @@ const InstructorStudents = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [studentsPerPage, setStudentsPerPage] = useState(10);
   
-  // Use mock data for visual representation to match the UI perfectly
-  const mockStudents = [
-    {
-      id: 1,
-      name: 'John Student',
-      email: 'john@student.com',
-      code: 'CTC01_019',
-      batch: 'CTC01',
-      isActive: true,
-      joinedOn: '15 May 2025',
-      initials: 'JS',
-      avatarBg: 'var(--primary-light)',
-      avatarColor: 'var(--primary)'
-    },
-    {
-      id: 2,
-      name: 'Inactive Student',
-      email: 'inactive@student.com',
-      code: 'CTC01_020',
-      batch: 'CTC01',
-      isActive: false,
-      joinedOn: '14 May 2025',
-      initials: 'IS',
-      avatarBg: 'var(--danger-light)',
-      avatarColor: 'var(--danger)'
-    }
-  ];
+  const [batches, setBatches] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const batches = ['CTC01', 'CTC02', 'CTC03'];
-
-  // Simulate fetching data
+  // Fetch data from DB
   useEffect(() => {
-    // We would normally fetch from API here
-    setStudents(mockStudents);
+    // Fetch students
+    fetch('http://localhost:5000/api/users?role=student')
+      .then(res => res.json())
+      .then(data => {
+        setStudents(data);
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error("Error fetching students:", err);
+        setLoading(false);
+      });
+
+    // Fetch batches
+    fetch('http://localhost:5000/api/batches')
+      .then(res => res.json())
+      .then(data => setBatches(data.map(b => b.name)))
+      .catch(err => console.error(err));
   }, []);
 
   const filteredStudents = students.filter(s => {
@@ -57,7 +45,7 @@ const InstructorStudents = () => {
                           (selectedStatus === 'inactive' && !s.isActive);
     const matchesSearch = s.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
                           s.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          s.code.toLowerCase().includes(searchQuery.toLowerCase());
+                          (s.code && s.code.toLowerCase().includes(searchQuery.toLowerCase()));
     return matchesBatch && matchesStatus && matchesSearch;
   });
 
@@ -67,11 +55,11 @@ const InstructorStudents = () => {
     currentPage * studentsPerPage
   );
 
-  // Stats (matching screenshot)
-  const totalStudents = 142;
-  const activeStudents = 126;
-  const inactiveStudents = 16;
-  const uniqueBatches = 8;
+  // Dynamic Stats
+  const totalCount = students.length;
+  const activeCount = students.filter(s => s.isActive).length;
+  const inactiveCount = totalCount - activeCount;
+  const batchCount = batches.length;
 
   return (
     <div className="instructor-students-page">
@@ -136,7 +124,7 @@ const InstructorStudents = () => {
           </div>
           <div className="stats-info">
             <div className="stats-label">Total Students</div>
-            <div className="stats-value">{totalStudents}</div>
+            <div className="stats-value">{totalCount}</div>
             <div className="stats-subtext">Across all batches</div>
           </div>
         </div>
@@ -147,7 +135,7 @@ const InstructorStudents = () => {
           </div>
           <div className="stats-info">
             <div className="stats-label">Active Students</div>
-            <div className="stats-value">{activeStudents}</div>
+            <div className="stats-value">{activeCount}</div>
             <div className="stats-subtext">Currently active</div>
           </div>
         </div>
@@ -158,7 +146,7 @@ const InstructorStudents = () => {
           </div>
           <div className="stats-info">
             <div className="stats-label">Inactive Students</div>
-            <div className="stats-value">{inactiveStudents}</div>
+            <div className="stats-value">{inactiveCount}</div>
             <div className="stats-subtext">Not active</div>
           </div>
         </div>
@@ -169,7 +157,7 @@ const InstructorStudents = () => {
           </div>
           <div className="stats-info">
             <div className="stats-label">Total Batches</div>
-            <div className="stats-value">{uniqueBatches}</div>
+            <div className="stats-value">{batchCount}</div>
             <div className="stats-subtext">All batches</div>
           </div>
         </div>
@@ -193,14 +181,14 @@ const InstructorStudents = () => {
             <tbody>
               {paginatedStudents.length > 0 ? (
                 paginatedStudents.map(student => (
-                  <tr key={student.id}>
+                  <tr key={student._id}>
                     <td>
                       <div className="student-profile-cell">
                         <div 
                           className="student-avatar" 
-                          style={{ backgroundColor: student.avatarBg, color: student.avatarColor }}
+                          style={{ backgroundColor: 'var(--primary-light)', color: 'var(--primary)' }}
                         >
-                          {student.initials}
+                          {student.name.charAt(0)}
                         </div>
                         <div>
                           <div className="student-name">{student.name}</div>
@@ -226,7 +214,7 @@ const InstructorStudents = () => {
                         </span>
                       )}
                     </td>
-                    <td className="date-cell">{student.joinedOn}</td>
+                    <td className="date-cell">{new Date(student.createdAt).toLocaleDateString()}</td>
                     <td>
                       <div className="actions-flex">
                         <button className="icon-btn-border" onClick={() => alert(`Viewing details for ${student.name}`)}>

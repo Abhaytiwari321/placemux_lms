@@ -35,4 +35,17 @@ router.post('/', async (req, res) => {
   }
 });
 
+// Delete an assignment
+router.delete('/:id', async (req, res) => {
+  try {
+    const assignment = await Assignment.findById(req.params.id);
+    if (!assignment) return res.status(404).json({ message: 'Assignment not found' });
+    
+    await assignment.deleteOne();
+    res.json({ message: 'Assignment deleted successfully' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 module.exports = router;

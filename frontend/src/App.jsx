@@ -7,11 +7,13 @@ import DashboardLayout from './layouts/DashboardLayout';
 // Student Pages
 import StudentDashboard from './pages/student/StudentDashboard';
 import StudentLearn from './pages/student/StudentLearn';
+import StudentAssignments from './pages/student/StudentAssignments';
 import StudentProfile from './pages/student/StudentProfile';
 
 // Instructor Pages
 import InstructorDashboard from './pages/instructor/InstructorDashboard';
 import InstructorStudents from './pages/instructor/InstructorStudents';
+import InstructorAssignments from './pages/instructor/InstructorAssignments';
 import InstructorProfile from './pages/instructor/InstructorProfile';
 
 // Admin Pages
@@ -48,6 +50,7 @@ function App() {
           }>
             <Route index element={<StudentDashboard />} />
             <Route path="learn" element={<StudentLearn />} />
+            <Route path="assignments" element={<StudentAssignments />} />
             <Route path="profile" element={<StudentProfile />} />
           </Route>
 
@@ -59,6 +62,7 @@ function App() {
           }>
             <Route index element={<InstructorDashboard />} />
             <Route path="students" element={<InstructorStudents />} />
+            <Route path="assignments" element={<InstructorAssignments />} />
             <Route path="profile" element={<InstructorProfile />} />
           </Route>
 

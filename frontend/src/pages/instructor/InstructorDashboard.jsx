@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { 
   Plus, Video, FileText, Link as LinkIcon, Users, 
@@ -8,7 +8,6 @@ import {
 import { motion } from 'framer-motion';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
-const MOCK_BATCHES = ['CTC01', 'CTC02', 'CTC03'];
 import './InstructorDashboard.css';
 
 const InstructorDashboard = () => {
@@ -28,18 +27,36 @@ const InstructorDashboard = () => {
   const [videoFile, setVideoFile] = useState(null);
   const [uploadingVideo, setUploadingVideo] = useState(false);
 
+  const [batches, setBatches] = useState([]);
+  const [studentsCount, setStudentsCount] = useState(0);
+
+  useEffect(() => {
+    // Fetch students count
+    fetch('http://localhost:5000/api/users?role=student')
+      .then(res => res.json())
+      .then(data => setStudentsCount(data.length))
+      .catch(err => console.error(err));
+
+    // Fetch batches
+    fetch('http://localhost:5000/api/batches')
+      .then(res => res.json())
+      .then(data => setBatches(data))
+      .catch(err => console.error(err));
+  }, []);
+
   const analyticsData = [
     { name: 'Batch 1', submitted: 45, late: 5 },
     { name: 'Batch 2', submitted: 38, late: 12 },
     { name: 'Batch 3', submitted: 55, late: 2 },
     { name: 'Batch 4', submitted: 40, late: 8 },
   ];
+  
   const toggleSection = (section) => {
     setExpandedSections(prev => ({ ...prev, [section]: !prev[section] }));
   };
 
   const stats = [
-    { title: 'Total Students', value: '142', icon: <Users size={24} />, color: 'var(--primary)', trend: '+12%', isPositive: true },
+    { title: 'Total Students', value: studentsCount, icon: <Users size={24} />, color: 'var(--primary)', trend: '+12%', isPositive: true },
     { title: 'Active Assignments', value: '8', icon: <FileText size={24} />, color: 'var(--warning)', trend: '+2', isPositive: true },
     { title: 'Submissions to Review', value: '12', icon: <CheckCircle size={24} />, color: 'var(--danger)', trend: '-5', isPositive: false },
   ];
@@ -263,7 +280,7 @@ const InstructorDashboard = () => {
                     onChange={e => setSelectedBatch(e.target.value)}
                   >
                     <option value="">-- Choose Batch --</option>
-                    {MOCK_BATCHES.map(b => <option key={b} value={b}>{b}</option>)}
+                    {batches.map(b => <option key={b._id} value={b.name}>{b.name}</option>)}
                   </select>
                 </div>
 

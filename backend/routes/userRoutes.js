@@ -2,10 +2,12 @@ const express = require('express');
 const router = express.Router();
 const User = require('../models/User');
 
-// Get all users (Admin)
+// Get all users (Admin/Filtered)
 router.get('/', async (req, res) => {
   try {
-    const users = await User.find();
+    const { role } = req.query;
+    const query = role ? { role } : {};
+    const users = await User.find(query);
     res.json(users);
   } catch (err) {
     res.status(500).json({ message: err.message });

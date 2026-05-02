@@ -12,6 +12,7 @@ const AdminUsers = () => {
   
   // Create a local state to mock updates
   const [usersList, setUsersList] = useState([]);
+  const [batches, setBatches] = useState([]);
 
   const fetchUsers = async () => {
     try {
@@ -23,8 +24,19 @@ const AdminUsers = () => {
     }
   };
 
+  const fetchBatches = async () => {
+    try {
+      const res = await fetch('http://localhost:5000/api/batches');
+      const data = await res.json();
+      setBatches(data);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   useEffect(() => {
     fetchUsers();
+    fetchBatches();
   }, []);
 
   const filteredUsers = usersList.filter(u => {
@@ -101,13 +113,13 @@ const AdminUsers = () => {
           <div className="card" style={{ padding: '1.25rem' }}>
             <div style={{ color: 'var(--text-muted)', fontSize: '13px', fontWeight: 500, marginBottom: '0.25rem' }}>Total Users</div>
             <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              450 <Users size={20} color="var(--primary)" />
+              {usersList.length} <Users size={20} color="var(--primary)" />
             </div>
           </div>
           <div className="card" style={{ padding: '1.25rem' }}>
-            <div style={{ color: 'var(--text-muted)', fontSize: '13px', fontWeight: 500, marginBottom: '0.25rem' }}>Active This Week</div>
+            <div style={{ color: 'var(--text-muted)', fontSize: '13px', fontWeight: 500, marginBottom: '0.25rem' }}>Active Accounts</div>
             <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              390 <Activity size={20} color="var(--success)" />
+              {usersList.filter(u => u.isActive).length} <Activity size={20} color="var(--success)" />
             </div>
           </div>
           <div className="card" style={{ padding: '1.25rem' }}>
@@ -280,7 +292,10 @@ const AdminUsers = () => {
                     </div>
                     <div className="input-group">
                       <label className="input-label">Batch</label>
-                      <input type="text" className="input-field" defaultValue={editingUser?.batch || ''} placeholder="CTC01" />
+                      <select className="input-field" defaultValue={editingUser?.batch || ''}>
+                        <option value="">Select Batch</option>
+                        {batches.map(b => <option key={b._id} value={b.name}>{b.name}</option>)}
+                      </select>
                     </div>
                   </div>
                 )}

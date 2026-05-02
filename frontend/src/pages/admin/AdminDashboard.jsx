@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { Users, Shield, BookOpen, Activity, ArrowUpRight } from 'lucide-react';
-import { mockUsers } from '../../utils/mockData';
 // Reuse InstructorDashboard styles for stats
 import '../instructor/InstructorDashboard.css';
 
@@ -19,13 +18,14 @@ const AdminDashboard = () => {
 
   const students = usersList.filter(u => u.role === 'student').length;
   const instructors = usersList.filter(u => u.role === 'instructor').length;
+  const admins = usersList.filter(u => u.role === 'admin').length;
   const activeUsers = usersList.filter(u => u.isActive).length;
 
   const stats = [
     { title: 'Total Students', value: students, icon: <Users size={24} />, color: 'var(--primary)', trend: '+12%', type: 'up' },
     { title: 'Total Instructors', value: instructors, icon: <BookOpen size={24} />, color: 'var(--warning)', trend: '+2%', type: 'up' },
     { title: 'Active Accounts', value: activeUsers, icon: <Activity size={24} />, color: 'var(--success)', trend: '+8%', type: 'up' },
-    { title: 'Admins', value: '1', icon: <Shield size={24} />, color: 'var(--danger)', trend: '0%', type: 'neutral' },
+    { title: 'Admins', value: admins, icon: <Shield size={24} />, color: 'var(--danger)', trend: '0%', type: 'neutral' },
   ];
 
   return (

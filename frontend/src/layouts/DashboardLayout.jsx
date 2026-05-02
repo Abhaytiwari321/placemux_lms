@@ -42,13 +42,12 @@ const DashboardLayout = ({ role }) => {
     student: [
       { path: '/student', label: 'Dashboard', icon: <LayoutDashboard size={18} />, exact: true },
       { path: '/student/learn', label: 'Learn', icon: <BookOpen size={18} /> },
-      { path: '/student/profile', label: 'Profile', icon: <User size={18} /> },
+      { path: '/student/assignments', label: 'Assignments', icon: <FileText size={18} /> },
     ],
     instructor: [
       { path: '/instructor', label: 'Dashboard', icon: <LayoutDashboard size={18} />, exact: true },
       { path: '/instructor/students', label: 'Students', icon: <Users size={18} /> },
       { path: '/instructor/assignments', label: 'Assignments', icon: <FileText size={18} /> },
-      { path: '/instructor/profile', label: 'Profile', icon: <User size={18} /> },
     ],
     admin: [
       { path: '/admin', label: 'Dashboard', icon: <LayoutDashboard size={18} />, exact: true },

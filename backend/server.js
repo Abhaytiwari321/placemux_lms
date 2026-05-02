@@ -34,6 +34,7 @@ const lectureRoutes = require('./routes/lectureRoutes');
 const resourceRoutes = require('./routes/resourceRoutes');
 const submissionRoutes = require('./routes/submissionRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
+const batchRoutes = require('./routes/batchRoutes');
 
 app.use('/api/assignments', assignmentRoutes);
 app.use('/api/users', userRoutes);
@@ -41,6 +42,7 @@ app.use('/api/lectures', lectureRoutes);
 app.use('/api/resources', resourceRoutes);
 app.use('/api/submissions', submissionRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/batches', batchRoutes);
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
