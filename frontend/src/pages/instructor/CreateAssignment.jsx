@@ -1,3 +1,4 @@
+import { API_URL } from '../../config';
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -69,7 +70,7 @@ const CreateAssignment = () => {
 
   const fetchBatches = async () => {
     try {
-      const res = await fetch("http://localhost:5000/api/batches");
+      const res = await fetch(`${API_URL}/batches`);
       const data = await res.json();
       setBatches(data);
     } catch (err) {
@@ -142,7 +143,7 @@ const CreateAssignment = () => {
     formDataUpload.append("file", file);
 
     try {
-      const res = await fetch("http://localhost:5000/api/upload/assignment", {
+      const res = await fetch(`${API_URL}/upload/assignment`, {
         method: "POST",
         body: formDataUpload,
       });
@@ -218,7 +219,7 @@ const CreateAssignment = () => {
     const loadingToast = toast.loading("Creating assignment...");
 
     try {
-      const res = await fetch("http://localhost:5000/api/assignments", {
+      const res = await fetch(`${API_URL}/assignments`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
@@ -390,7 +391,7 @@ const CreateAssignment = () => {
             </div>
 
             <div className="form-group">
-              <label className="label">Upload Files to Cloudinary</label>
+              <label className="label">Upload Files to Cloudflare R2</label>
               
               <div className="file-upload-area">
                 <input

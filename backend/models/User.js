@@ -8,6 +8,9 @@ const userSchema = new mongoose.Schema({
   isActive: { type: Boolean, default: true },
   code: { type: String }, // For Instructor/Student ID codes
   batch: { type: String }, // For Students
+  dateOfBirth: { type: Date },
+  phone: { type: String },
+  address: { type: String },
   permissions: {
     publishAssignments: { type: Boolean, default: false },
     publishLectures: { type: Boolean, default: false },

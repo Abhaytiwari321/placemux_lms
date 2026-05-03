@@ -1,9 +1,11 @@
+import { API_URL } from '../../config';
 import { useState, useEffect } from 'react';
 import { 
   Search, Filter, ChevronLeft, ChevronRight, Plus, Users, 
   CheckCircle, XCircle, GraduationCap, Eye, MoreVertical, 
-  ChevronsLeft, ChevronsRight, Info, Download, ChevronDown
+  ChevronsLeft, ChevronsRight, Info, Download, ChevronDown, X
 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import './InstructorStudents.css';
 
 const InstructorStudents = () => {
@@ -16,27 +18,67 @@ const InstructorStudents = () => {
   
   const [batches, setBatches] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showModal, setShowModal] = useState(false);
+  const [showDetailModal, setShowDetailModal] = useState(false);
+  const [selectedStudent, setSelectedStudent] = useState(null);
 
-  // Fetch data from DB
+  const fetchStudents = async () => {
+    try {
+      const res = await fetch(`${API_URL}/users?role=student`);
+      const data = await res.json();
+      setStudents(data);
+      setLoading(false);
+    } catch (err) {
+      console.error(err);
+      setLoading(false);
+    }
+  };
+
+  const fetchBatches = async () => {
+    try {
+      const res = await fetch(`${API_URL}/batches`);
+      const data = await res.json();
+      setBatches(data.map(b => b.name));
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   useEffect(() => {
-    // Fetch students
-    fetch('http://localhost:5000/api/users?role=student')
-      .then(res => res.json())
-      .then(data => {
-        setStudents(data);
-        setLoading(false);
-      })
-      .catch(err => {
-        console.error("Error fetching students:", err);
-        setLoading(false);
+    fetchStudents();
+    fetchBatches();
+  }, []);
+
+  const handleSaveStudent = async (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData.entries());
+    
+    try {
+      const res = await fetch(`${API_URL}/users`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...data, role: 'student' })
       });
 
-    // Fetch batches
-    fetch('http://localhost:5000/api/batches')
-      .then(res => res.json())
-      .then(data => setBatches(data.map(b => b.name)))
-      .catch(err => console.error(err));
-  }, []);
+      if (res.ok) {
+        toast.success("Student created successfully");
+        fetchStudents();
+        setShowModal(false);
+      } else {
+        const error = await res.json();
+        toast.error(error.message || "Failed to create student");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Error creating student");
+    }
+  };
+
+  const handleViewDetail = (student) => {
+    setSelectedStudent(student);
+    setShowDetailModal(true);
+  };
 
   const filteredStudents = students.filter(s => {
     const matchesBatch = selectedBatch === 'all' || s.batch === selectedBatch;
@@ -68,7 +110,7 @@ const InstructorStudents = () => {
           <h1 className="page-title">Students</h1>
           <p className="page-subtitle">View and manage all student records across your batches.</p>
         </div>
-        <button className="btn btn-primary" onClick={() => alert("Opening 'Add New Student' modal...")}>
+        <button className="btn btn-primary" onClick={() => setShowModal(true)}>
           <Plus size={18} /> Add New Student
         </button>
       </div>
@@ -217,7 +259,7 @@ const InstructorStudents = () => {
                     <td className="date-cell">{new Date(student.createdAt).toLocaleDateString()}</td>
                     <td>
                       <div className="actions-flex">
-                        <button className="icon-btn-border" onClick={() => alert(`Viewing details for ${student.name}`)}>
+                        <button className="icon-btn-border" onClick={() => handleViewDetail(student)}>
                           <Eye size={16} />
                         </button>
                         <button className="icon-btn-border" onClick={() => alert(`Opening actions menu for ${student.name}`)}>
@@ -293,6 +335,100 @@ const InstructorStudents = () => {
           </div>
         </div>
       </div>
+
+      {/* Create Student Modal */}
+      {showModal && (
+        <div className="modal-overlay" style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="card shadow-lg" style={{ width: '450px', padding: '1.5rem', backgroundColor: 'var(--bg-card)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.75rem' }}>
+              <h2 style={{ fontSize: '1.25rem', fontWeight: 700, margin: 0 }}>Register New Student</h2>
+              <button onClick={() => setShowModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}><X size={24} /></button>
+            </div>
+            
+            <form onSubmit={handleSaveStudent}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                <div className="form-group">
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>Student Full Name *</label>
+                  <input type="text" name="name" className="filter-select" style={{ width: '100%', height: '42px' }} required placeholder="e.g. Rahul Kumar" />
+                </div>
+                
+                <div className="form-group">
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>Email Address *</label>
+                  <input type="email" name="email" className="filter-select" style={{ width: '100%', height: '42px' }} required placeholder="rahul@example.com" />
+                </div>
+
+                <div className="form-group">
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>Password *</label>
+                  <input type="password" name="password" className="filter-select" style={{ width: '100%', height: '42px' }} required placeholder="••••••••" />
+                </div>
+
+                <div className="form-group">
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>Batch Assignment *</label>
+                  <select name="batch" className="filter-select" style={{ width: '100%', height: '42px' }} required>
+                    <option value="">Select a Batch</option>
+                    {batches.map(b => <option key={b} value={b}>{b}</option>)}
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ marginTop: '2rem', display: 'flex', gap: '1rem' }}>
+                <button type="button" className="btn btn-outline" style={{ flex: 1 }} onClick={() => setShowModal(false)}>Cancel</button>
+                <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>Register Student</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Detail View Modal */}
+      {showDetailModal && selectedStudent && (
+        <div className="modal-overlay" style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="card shadow-lg" style={{ width: '500px', padding: '2rem', backgroundColor: 'var(--bg-card)' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '2rem' }}>
+              <div style={{ width: '80px', height: '80px', borderRadius: '50%', backgroundColor: 'var(--primary-light)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2rem', fontWeight: 700, marginBottom: '1rem' }}>
+                {selectedStudent.name.charAt(0)}
+              </div>
+              <h2 style={{ margin: 0, fontSize: '1.5rem' }}>{selectedStudent.name}</h2>
+              <span className={`status-pill ${selectedStudent.isActive ? 'status-active' : 'status-inactive'}`} style={{ marginTop: '0.5rem' }}>
+                {selectedStudent.isActive ? 'Active Student' : 'Inactive Account'}
+              </span>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '2rem', padding: '1.5rem', backgroundColor: 'var(--bg-hover)', borderRadius: '12px' }}>
+              <div>
+                <label style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>STUDENT CODE</label>
+                <div style={{ fontWeight: 600 }}>{selectedStudent.code}</div>
+              </div>
+              <div>
+                <label style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>BATCH</label>
+                <div style={{ fontWeight: 600 }}>{selectedStudent.batch}</div>
+              </div>
+              <div style={{ gridColumn: 'span 2' }}>
+                <label style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>EMAIL ADDRESS</label>
+                <div style={{ fontWeight: 600 }}>{selectedStudent.email}</div>
+              </div>
+              <div>
+                <label style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>JOINED ON</label>
+                <div style={{ fontWeight: 600 }}>{new Date(selectedStudent.createdAt).toLocaleDateString()}</div>
+              </div>
+              <div>
+                <label style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>PHONE NUMBER</label>
+                <div style={{ fontWeight: 600 }}>{selectedStudent.phone || 'N/A'}</div>
+              </div>
+              <div>
+                <label style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>DATE OF BIRTH</label>
+                <div style={{ fontWeight: 600 }}>{selectedStudent.dateOfBirth ? new Date(selectedStudent.dateOfBirth).toLocaleDateString() : 'N/A'}</div>
+              </div>
+              <div style={{ gridColumn: 'span 2' }}>
+                <label style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>RESIDENTIAL ADDRESS</label>
+                <div style={{ fontWeight: 600 }}>{selectedStudent.address || 'N/A'}</div>
+              </div>
+            </div>
+
+            <button className="btn btn-primary w-full" onClick={() => setShowDetailModal(false)}>Close Profile</button>
+          </div>
+        </div>
+      )}
 
       {/* Tip Box */}
       <div className="tip-box">

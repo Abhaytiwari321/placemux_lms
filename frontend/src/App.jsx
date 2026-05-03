@@ -15,12 +15,15 @@ import StudentDashboard from "./pages/student/StudentDashboard";
 import StudentLearn from "./pages/student/StudentLearn";
 import StudentAssignments from "./pages/student/StudentAssignments";
 import StudentAssignmentView from "./pages/student/StudentAssignmentView";
+import StudentLectureView from "./pages/student/StudentLectureView";
 import StudentProfile from "./pages/student/StudentProfile";
 
 // Instructor Pages
 import InstructorDashboard from "./pages/instructor/InstructorDashboard";
 import InstructorStudents from "./pages/instructor/InstructorStudents";
 import InstructorAssignments from "./pages/instructor/InstructorAssignments";
+import InstructorLectures from "./pages/instructor/InstructorLectures";
+import CreateLecture from "./pages/instructor/CreateLecture";
 import CreateAssignment from "./pages/instructor/CreateAssignment";
 import EditAssignment from "./pages/instructor/EditAssignment";
 import ViewSubmissions from "./pages/instructor/ViewSubmissions";
@@ -29,6 +32,7 @@ import InstructorProfile from "./pages/instructor/InstructorProfile";
 // Admin Pages
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
+import EditUser from "./pages/admin/EditUser";
 import AdminSettings from "./pages/admin/AdminSettings";
 
 const ProtectedRoute = ({ children, allowedRoles }) => {
@@ -77,6 +81,7 @@ function App() {
             <Route path="learn" element={<StudentLearn />} />
             <Route path="assignments" element={<StudentAssignments />} />
             <Route path="assignments/:id" element={<StudentAssignmentView />} />
+            <Route path="lectures/:id" element={<StudentLectureView />} />
             <Route path="profile" element={<StudentProfile />} />
           </Route>
 
@@ -94,7 +99,11 @@ function App() {
             <Route path="assignments" element={<InstructorAssignments />} />
             <Route path="assignments/create" element={<CreateAssignment />} />
             <Route path="assignments/edit/:id" element={<EditAssignment />} />
+            <Route path="assignments/view/:id" element={<StudentAssignmentView />} />
             <Route path="assignments/:id/submissions" element={<ViewSubmissions />} />
+            <Route path="lectures" element={<InstructorLectures />} />
+            <Route path="lectures/create" element={<CreateLecture />} />
+            <Route path="lectures/edit/:id" element={<CreateLecture />} />
             <Route path="profile" element={<InstructorProfile />} />
           </Route>
 
@@ -109,6 +118,7 @@ function App() {
           >
             <Route index element={<AdminDashboard />} />
             <Route path="users" element={<AdminUsers />} />
+            <Route path="users/edit/:id" element={<EditUser />} />
             <Route path="settings" element={<AdminSettings />} />
           </Route>
 

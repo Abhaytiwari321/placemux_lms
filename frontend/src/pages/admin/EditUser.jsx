@@ -1,0 +1,286 @@
+import { API_URL } from '../../config';
+import { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Save, Trash2, Shield, User, Mail, Hash, Layers } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { motion } from 'framer-motion';
+
+const EditUser = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [userData, setUserData] = useState(null);
+  const [formData, setFormData] = useState({
+    name: '',
+    password: '',
+    isActive: true,
+    dateOfBirth: '',
+    phone: '',
+    address: '',
+    permissions: {
+      publishAssignments: true,
+      publishLectures: true,
+      publishResources: true,
+      viewStudents: true
+    }
+  });
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const res = await fetch(`${API_URL}/users/${id}`);
+        if (res.ok) {
+          const data = await res.json();
+          setUserData(data);
+          setFormData({
+            name: data.name,
+            password: '',
+            isActive: data.isActive,
+            dateOfBirth: data.dateOfBirth ? data.dateOfBirth.split('T')[0] : '',
+            phone: data.phone || '',
+            address: data.address || '',
+            permissions: data.permissions || {
+              publishAssignments: true,
+              publishLectures: true,
+              publishResources: true,
+              viewStudents: true
+            }
+          });
+        } else {
+          toast.error("User not found");
+          navigate('/admin/users');
+        }
+      } catch (err) {
+        console.error(err);
+        toast.error("Error fetching user");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchUser();
+  }, [id, navigate]);
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleToggle = () => {
+    setFormData(prev => ({ ...prev, isActive: !prev.isActive }));
+  };
+
+  const handlePermissionChange = (perm) => {
+    setFormData(prev => ({
+      ...prev,
+      permissions: {
+        ...prev.permissions,
+        [perm]: !prev.permissions[perm]
+      }
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const res = await fetch(`${API_URL}/users/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData)
+      });
+      if (res.ok) {
+        toast.success("User updated successfully");
+        navigate('/admin/users');
+      } else {
+        toast.error("Failed to update user");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Error updating user");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!window.confirm("Are you sure you want to delete this user? This cannot be undone.")) return;
+    try {
+      const res = await fetch(`${API_URL}/users/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        toast.success("User deleted successfully");
+        navigate('/admin/users');
+      } else {
+        toast.error("Failed to delete user");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Error deleting user");
+    }
+  };
+
+  if (loading) return <div className="loading-state">Loading user profile...</div>;
+
+  return (
+    <motion.div 
+      className="admin-edit-user-page"
+      initial={{ opacity: 0, x: 20 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.4 }}
+      style={{ maxWidth: '800px', margin: '0 auto', padding: '2rem' }}
+    >
+      <div className="page-header mb-8" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div>
+          <button className="btn-back" onClick={() => navigate('/admin/users')} style={{ background: 'none', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', color: 'var(--text-muted)', marginBottom: '16px' }}>
+            <ArrowLeft size={18} /> Back to Users
+          </button>
+          <h1 className="page-title">Edit {userData.role.charAt(0).toUpperCase() + userData.role.slice(1)}</h1>
+          <p className="page-subtitle">Update profile details and permissions for {userData.name}</p>
+        </div>
+        <button className="btn btn-outline text-danger" onClick={handleDelete} style={{ color: '#ef4444', borderColor: '#ef4444' }}>
+          <Trash2 size={18} /> <span>Delete User</span>
+        </button>
+      </div>
+
+      <div className="card shadow-lg" style={{ padding: '2rem' }}>
+        <form onSubmit={handleSubmit}>
+          {/* Read-Only Identity Section */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '2rem', padding: '1.5rem', backgroundColor: 'var(--bg-hover)', borderRadius: '12px' }}>
+            <div className="info-item">
+              <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
+                <Mail size={14} /> EMAIL ADDRESS (READ-ONLY)
+              </label>
+              <div style={{ fontSize: '15px', color: 'var(--text-main)', fontWeight: 500 }}>{userData.email}</div>
+            </div>
+            <div className="info-item">
+              <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
+                <Hash size={14} /> {userData.role === 'student' ? 'STUDENT CODE' : 'INSTRUCTOR CODE'} (READ-ONLY)
+              </label>
+              <div style={{ fontSize: '15px', color: 'var(--text-main)', fontWeight: 500 }}>{userData.code}</div>
+            </div>
+            {userData.role === 'student' && (
+              <div className="info-item">
+                <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
+                  <Layers size={14} /> BATCH (READ-ONLY)
+                </label>
+                <div style={{ fontSize: '15px', color: 'var(--text-main)', fontWeight: 500 }}>{userData.batch}</div>
+              </div>
+            )}
+          </div>
+
+          <div style={{ display: 'grid', gap: '1.5rem' }}>
+            <div className="form-group">
+              <label className="label">Full Name</label>
+              <input 
+                type="text" 
+                name="name"
+                className="input" 
+                value={formData.name} 
+                onChange={handleInputChange}
+                required 
+              />
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+              <div className="form-group">
+                <label className="label">Phone Number</label>
+                <input 
+                  type="tel" 
+                  name="phone"
+                  className="input" 
+                  value={formData.phone} 
+                  onChange={handleInputChange}
+                  placeholder="+91 00000 00000"
+                />
+              </div>
+              <div className="form-group">
+                <label className="label">Date of Birth</label>
+                <input 
+                  type="date" 
+                  name="dateOfBirth"
+                  className="input" 
+                  value={formData.dateOfBirth} 
+                  onChange={handleInputChange}
+                />
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label className="label">Full Address</label>
+              <textarea 
+                name="address"
+                className="input" 
+                value={formData.address} 
+                onChange={handleInputChange}
+                placeholder="Residential address..."
+                style={{ height: '80px', resize: 'none' }}
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="label">New Password (Leave blank to keep current)</label>
+              <input 
+                type="password" 
+                name="password"
+                className="input" 
+                value={formData.password}
+                onChange={handleInputChange}
+                placeholder="••••••••" 
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="label">Account Status</label>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <label className="toggle-switch">
+                  <input type="checkbox" checked={formData.isActive} onChange={handleToggle} />
+                  <span className="toggle-slider"></span>
+                </label>
+                <span style={{ fontSize: '14px', fontWeight: 500, color: formData.isActive ? 'var(--success)' : 'var(--text-muted)' }}>
+                  {formData.isActive ? 'Active' : 'Deactivated'}
+                </span>
+              </div>
+            </div>
+
+            {userData.role === 'instructor' && (
+              <div style={{ marginTop: '1rem' }}>
+                <label className="label" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <Shield size={18} /> Instructor Permissions
+                </label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginTop: '1rem', padding: '1rem', border: '1px solid var(--border-color)', borderRadius: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <input type="checkbox" checked={formData.permissions.publishAssignments} onChange={() => handlePermissionChange('publishAssignments')} id="p1" />
+                    <label htmlFor="p1" style={{ fontSize: '14px' }}>Publish Assignments</label>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <input type="checkbox" checked={formData.permissions.publishLectures} onChange={() => handlePermissionChange('publishLectures')} id="p2" />
+                    <label htmlFor="p2" style={{ fontSize: '14px' }}>Publish Lectures</label>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <input type="checkbox" checked={formData.permissions.publishResources} onChange={() => handlePermissionChange('publishResources')} id="p3" />
+                    <label htmlFor="p3" style={{ fontSize: '14px' }}>Publish Resources</label>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <input type="checkbox" checked={formData.permissions.viewStudents} onChange={() => handlePermissionChange('viewStudents')} id="p4" />
+                    <label htmlFor="p4" style={{ fontSize: '14px' }}>View Student Data</label>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div style={{ marginTop: '2.5rem', display: 'flex', gap: '1rem' }}>
+            <button type="submit" className="btn btn-primary" disabled={saving} style={{ flex: 1, justifyContent: 'center' }}>
+              <Save size={18} /> {saving ? 'Saving...' : 'Save Changes'}
+            </button>
+            <button type="button" className="btn btn-outline" onClick={() => navigate('/admin/users')} style={{ flex: 1, justifyContent: 'center' }}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </motion.div>
+  );
+};
+
+export default EditUser;

@@ -1,8 +1,9 @@
 const express = require("express");
 const router = express.Router();
 const multer = require("multer");
-const cloudinary = require("../utils/cloudinary");
-const streamifier = require("streamifier");
+const s3Client = require("../utils/s3Config");
+const { Upload } = require("@aws-sdk/lib-storage");
+const { PutObjectCommand } = require("@aws-sdk/client-s3");
 
 // Memory storage - files are stored in memory temporarily
 const storage = multer.memoryStorage();
@@ -25,6 +26,11 @@ const upload = multer({
       "video/quicktime",
       "video/x-msvideo",
       "video/x-matroska",
+      "image/jpeg",
+      "image/png",
+      "image/gif",
+      "image/webp",
+      "text/csv",
     ];
 
     if (allowedMimes.includes(file.mimetype)) {
@@ -39,28 +45,35 @@ const upload = multer({
   },
 });
 
-// Upload file to Cloudinary
-const uploadToCloudinary = (fileBuffer, fileName, folder, resourceType = "auto") => {
-  return new Promise((resolve, reject) => {
-    const stream = cloudinary.uploader.upload_stream(
-      {
-        folder: folder,
-        resource_type: resourceType,
-        public_id: fileName, // Keep full filename
-        use_filename: true,
-        unique_filename: true
-      },
-      (error, result) => {
-        if (error) {
-          reject(error);
-        } else {
-          resolve(result);
-        }
-      },
-    );
-
-    streamifier.createReadStream(fileBuffer).pipe(stream);
+// Upload file to Cloudflare R2
+const uploadToR2 = async (fileBuffer, fileName, folder, mimeType) => {
+  const key = `${folder}/${Date.now()}-${fileName}`;
+  
+  const parallelUploads3 = new Upload({
+    client: s3Client,
+    params: {
+      Bucket: process.env.R2_BUCKET_NAME,
+      Key: key,
+      Body: fileBuffer,
+      ContentType: mimeType || "application/octet-stream",
+    },
+    queueSize: 4,
+    partSize: 1024 * 1024 * 5, // 5MB
+    leavePartsOnError: false,
   });
+
+  const result = await parallelUploads3.done();
+  
+  // Construct the public URL
+  // If R2_PUBLIC_URL is provided, use it, otherwise use the endpoint/bucket structure
+  const baseUrl = process.env.R2_PUBLIC_URL || `${process.env.R2_ENDPOINT}/${process.env.R2_BUCKET_NAME}`;
+  const url = `${baseUrl}/${key}`;
+
+  return {
+    url,
+    key: result.Key,
+    bucket: result.Bucket,
+  };
 };
 
 // Video upload endpoint
@@ -70,7 +83,6 @@ router.post("/video", upload.single("video"), async (req, res) => {
       return res.status(400).json({ message: "No file uploaded" });
     }
 
-    // Check if file is video
     const videoMimes = [
       "video/mp4",
       "video/quicktime",
@@ -81,15 +93,16 @@ router.post("/video", upload.single("video"), async (req, res) => {
       return res.status(400).json({ message: "Only video files are allowed" });
     }
 
-    const result = await uploadToCloudinary(
+    const result = await uploadToR2(
       req.file.buffer,
       req.file.originalname,
-      "lms_videos",
+      "videos",
+      req.file.mimetype
     );
 
     res.json({
-      url: result.secure_url,
-      publicId: result.public_id,
+      url: result.url,
+      key: result.key,
       message: "Video uploaded successfully",
     });
   } catch (error) {
@@ -101,41 +114,69 @@ router.post("/video", upload.single("video"), async (req, res) => {
   }
 });
 
-// Test Cloudinary connection
+// Test R2 connection
 router.get("/test", async (req, res) => {
   try {
-    console.log("Testing Cloudinary connection...");
-    console.log(
-      "Cloud Name:",
-      process.env.CLOUDINARY_CLOUD_NAME ? "✓ Set" : "✗ Not set",
-    );
-    console.log(
-      "API Key:",
-      process.env.CLOUDINARY_API_KEY ? "✓ Set" : "✗ Not set",
-    );
-    console.log(
-      "API Secret:",
-      process.env.CLOUDINARY_API_SECRET ? "✓ Set" : "✗ Not set",
-    );
+    const testKey = `test-${Date.now()}.txt`;
+    console.log("Testing R2 connection with:", {
+      endpoint: process.env.R2_ENDPOINT,
+      bucket: process.env.R2_BUCKET_NAME,
+      accessKey: process.env.R2_ACCESS_KEY_ID ? 'Present' : 'Missing'
+    });
 
-    // Try to get API usage
-    const apiUsage = await cloudinary.api.usage();
+    const command = new PutObjectCommand({
+      Bucket: process.env.R2_BUCKET_NAME,
+      Key: testKey,
+      Body: "Connection Test",
+    });
+
+    await s3Client.send(command);
 
     res.json({
       status: "success",
-      message: "Cloudinary is connected and working",
-      cloudName: process.env.CLOUDINARY_CLOUD_NAME,
-      usage: {
-        resources: apiUsage.resources_count,
-        bandwidth: apiUsage.bandwidth_usage,
-      },
+      message: "Cloudflare R2 is connected and working",
+      details: {
+        bucket: process.env.R2_BUCKET_NAME,
+        endpoint: process.env.R2_ENDPOINT,
+      }
     });
   } catch (error) {
-    console.error("Cloudinary test error:", error);
+    console.error("R2 test error:", error);
     res.status(500).json({
       status: "error",
-      message: "Cloudinary connection failed",
+      message: "Cloudflare R2 connection failed",
       error: error.message,
+      code: error.code,
+      stack: error.stack
+    });
+  }
+});
+
+// File upload endpoint for lecture resources
+router.post("/lecture-resource", upload.single("file"), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ message: "No file uploaded" });
+    }
+
+    const result = await uploadToR2(
+      req.file.buffer,
+      req.file.originalname,
+      "lecture-resources",
+      req.file.mimetype
+    );
+
+    res.json({
+      url: result.url,
+      key: result.key,
+      fileName: req.file.originalname,
+      message: "Resource uploaded successfully to R2",
+    });
+  } catch (error) {
+    console.error("Resource upload error:", error);
+    res.status(500).json({
+      message: "Upload failed",
+      error: error.message || "Unknown error occurred",
     });
   }
 });
@@ -143,50 +184,25 @@ router.get("/test", async (req, res) => {
 // File upload endpoint for assignments
 router.post("/assignment", upload.single("file"), async (req, res) => {
   try {
-    console.log("Assignment upload request received");
-    console.log(
-      "File details:",
-      req.file
-        ? {
-            originalname: req.file.originalname,
-            mimetype: req.file.mimetype,
-            size: req.file.size,
-          }
-        : "No file",
-    );
-
     if (!req.file) {
-      console.log("No file in request");
       return res.status(400).json({ message: "No file uploaded" });
     }
 
-    console.log(`Uploading file: ${req.file.originalname} to Cloudinary...`);
-
-    const result = await uploadToCloudinary(
+    const result = await uploadToR2(
       req.file.buffer,
       req.file.originalname,
-      "lms_assignments",
-      "auto" // Changed from 'raw' to 'auto' to allow Cloudinary to handle PDFs correctly
+      "assignments",
+      req.file.mimetype
     );
 
-    console.log("File uploaded successfully:", {
-      url: result.secure_url,
-      publicId: result.public_id,
-    });
-
     res.json({
-      url: result.secure_url,
-      publicId: result.public_id,
+      url: result.url,
+      key: result.key,
       fileName: req.file.originalname,
-      message: "File uploaded successfully",
+      message: "File uploaded successfully to R2",
     });
   } catch (error) {
-    console.error("File upload error details:", {
-      message: error.message,
-      code: error.code,
-      http_code: error.http_code,
-      status: error.status,
-    });
+    console.error("File upload error:", error);
     res.status(500).json({
       message: "Upload failed",
       error: error.message || "Unknown error occurred",

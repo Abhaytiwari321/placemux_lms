@@ -1,6 +1,8 @@
+import { API_URL } from '../../config';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ExternalLink, FileText, CheckCircle, Clock } from 'lucide-react';
+import { ArrowLeft, ExternalLink, FileText, CheckCircle, Clock, Save, Star } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { motion } from 'framer-motion';
 import ErrorBoundary from '../../components/ErrorBoundary';
 
@@ -16,6 +18,8 @@ const ViewSubmissions = () => {
   const [submissions, setSubmissions] = useState([]);
   const [assignment, setAssignment] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [grading, setGrading] = useState({}); // { submissionId: { grade, feedback } }
+  const [savingGrade, setSavingGrade] = useState(null); // id of submission being saved
 
   useEffect(() => {
     fetchData();
@@ -24,13 +28,13 @@ const ViewSubmissions = () => {
   const fetchData = async () => {
     try {
       // Fetch assignment details
-      const assignRes = await fetch(`http://localhost:5000/api/assignments/${id}`);
+      const assignRes = await fetch(`${API_URL}/assignments/${id}`);
       if (assignRes.ok) {
         setAssignment(await assignRes.json());
       }
 
       // Fetch submissions
-      const subRes = await fetch(`http://localhost:5000/api/submissions/assignment/${id}`);
+      const subRes = await fetch(`${API_URL}/submissions/assignment/${id}`);
       if (subRes.ok) {
         setSubmissions(await subRes.json());
       }
@@ -38,6 +42,53 @@ const ViewSubmissions = () => {
       console.error("Error fetching submissions:", err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleGradeChange = (id, field, value) => {
+    setGrading(prev => ({
+      ...prev,
+      [id]: {
+        ...(prev[id] || { grade: '', feedback: '' }),
+        [field]: value
+      }
+    }));
+  };
+
+  const handleGradeSubmit = async (submissionId) => {
+    const data = grading[submissionId];
+    if (!data || !data.grade) {
+      toast.error("Please select a grade");
+      return;
+    }
+
+    setSavingGrade(submissionId);
+    try {
+      const res = await fetch(`${API_URL}/submissions/${submissionId}/grade`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          grade: data.grade, 
+          feedback: data.feedback || '' 
+        })
+      });
+
+      if (res.ok) {
+        toast.success("Grade saved successfully!");
+        // Update local state
+        setSubmissions(prev => prev.map(s => 
+          s._id === submissionId 
+            ? { ...s, grade: data.grade, feedback: data.feedback } 
+            : s
+        ));
+      } else {
+        throw new Error("Failed to save grade");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Error saving grade");
+    } finally {
+      setSavingGrade(null);
     }
   };
 
@@ -81,6 +132,7 @@ const ViewSubmissions = () => {
                   <th style={{ padding: '12px 16px', color: 'var(--text-muted)', fontWeight: 600 }}>Email</th>
                   <th style={{ padding: '12px 16px', color: 'var(--text-muted)', fontWeight: 600 }}>Submitted At</th>
                   <th style={{ padding: '12px 16px', color: 'var(--text-muted)', fontWeight: 600 }}>Work Details</th>
+                  <th style={{ padding: '12px 16px', color: 'var(--text-muted)', fontWeight: 600 }}>Grade (1-10)</th>
                 </tr>
               </thead>
               <tbody>
@@ -93,7 +145,7 @@ const ViewSubmissions = () => {
                       {sub.studentEmail || 'N/A'}
                     </td>
                     <td style={{ padding: '16px', color: 'var(--text-muted)' }}>
-                      {new Date(sub.submittedAt).toLocaleString()}
+                      {sub.createdAt ? new Date(sub.createdAt).toLocaleString() : 'N/A'}
                     </td>
                     <td style={{ padding: '16px' }}>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -129,6 +181,43 @@ const ViewSubmissions = () => {
                         {(!sub.answers || Object.keys(sub.answers).length === 0) && !sub.attachmentUrl && (
                           <span className="text-muted" style={{ fontSize: '14px' }}>No content provided.</span>
                         )}
+                      </div>
+                    </td>
+                    <td style={{ padding: '16px' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', minWidth: '200px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <select 
+                            className="input" 
+                            style={{ padding: '4px 8px', width: '80px', height: 'auto', fontSize: '14px' }}
+                            value={grading[sub._id]?.grade || sub.grade || ''}
+                            onChange={(e) => handleGradeChange(sub._id, 'grade', e.target.value)}
+                          >
+                            <option value="">Score</option>
+                            {[...Array(11)].map((_, i) => (
+                              <option key={i} value={i}>{i}/10</option>
+                            ))}
+                          </select>
+                          <button 
+                            className="btn btn-primary btn-sm"
+                            style={{ padding: '4px 8px' }}
+                            onClick={() => handleGradeSubmit(sub._id)}
+                            disabled={savingGrade === sub._id}
+                          >
+                            {savingGrade === sub._id ? '...' : <Save size={16} />}
+                          </button>
+                          {sub.grade && (
+                            <div title="Graded" style={{ color: 'var(--success)' }}>
+                              <CheckCircle size={18} />
+                            </div>
+                          )}
+                        </div>
+                        <textarea 
+                          placeholder="Feedback (optional)" 
+                          className="input"
+                          style={{ fontSize: '12px', padding: '6px', height: '60px', resize: 'none' }}
+                          value={grading[sub._id]?.feedback || sub.feedback || ''}
+                          onChange={(e) => handleGradeChange(sub._id, 'feedback', e.target.value)}
+                        />
                       </div>
                     </td>
                   </tr>

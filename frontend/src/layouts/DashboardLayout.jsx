@@ -47,6 +47,7 @@ const DashboardLayout = ({ role }) => {
       { path: '/instructor', label: 'Dashboard', icon: <LayoutDashboard size={18} />, exact: true },
       { path: '/instructor/students', label: 'Students', icon: <Users size={18} /> },
       { path: '/instructor/assignments', label: 'Assignments', icon: <FileText size={18} /> },
+      { path: '/instructor/lectures', label: 'Lectures', icon: <PlaySquare size={18} /> },
     ],
     admin: [
       { path: '/admin', label: 'Dashboard', icon: <LayoutDashboard size={18} />, exact: true },

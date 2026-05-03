@@ -1,23 +1,17 @@
+import { API_URL } from '../../config';
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
   ArrowLeft, Calendar, Clock, ExternalLink,
-  UploadCloud, AlertCircle, CheckCircle, FileText
+  UploadCloud, AlertCircle, CheckCircle, FileText, Star
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import '../instructor/CreateAssignment.css';
 
 const getDownloadUrl = (url) => {
-  if (!url) return '';
-  if (!url.includes('cloudinary.com')) return url;
-  
-  // Encode spaces in the URL to prevent fetch failures
-  const processedUrl = url.replace(/ /g, '%20');
-  
-  if (processedUrl.includes('/raw/upload/')) return processedUrl;
-  return processedUrl.replace('/upload/', '/upload/fl_attachment/');
+  return url || '';
 };
 
 const StudentAssignmentView = () => {
@@ -36,12 +30,13 @@ const StudentAssignmentView = () => {
   const [answers, setAnswers] = useState({});
   const [attachmentUrl, setAttachmentUrl] = useState('');
   const [uploadingFile, setUploadingFile] = useState(false);
+  const [submissionData, setSubmissionData] = useState(null);
 
   useEffect(() => {
     const fetchAssignment = async () => {
       try {
         if (!assignment) {
-          const res = await fetch(`http://localhost:5000/api/assignments/${id}`);
+          const res = await fetch(`${API_URL}/assignments/${id}`);
           if (!res.ok) throw new Error('Assignment not found');
           const data = await res.json();
           setAssignment(data);
@@ -55,12 +50,18 @@ const StudentAssignmentView = () => {
     };
 
     const checkSubmission = async () => {
-      if (!user) return;
+      if (!user || user.role === 'instructor') {
+        setCheckingSubmission(false);
+        return;
+      }
       try {
-        const res = await fetch(`http://localhost:5000/api/submissions/student/${id}/${user._id || 'mock-student'}`);
+        const res = await fetch(`${API_URL}/submissions/student/${id}/${user._id || 'mock-student'}`);
         if (res.ok) {
           const data = await res.json();
-          if (data) setHasSubmitted(true);
+          if (data) {
+            setHasSubmitted(true);
+            setSubmissionData(data);
+          }
         }
       } catch (err) {
         console.error("Error checking submission status", err);
@@ -96,7 +97,8 @@ const StudentAssignmentView = () => {
 
   const isBeforeStart = now < startDate;
   const isAfterEnd = now > endDate;
-  const isSubmitEnabled = !isBeforeStart && !isAfterEnd && !hasSubmitted;
+  const isInstructor = user?.role === 'instructor';
+  const isSubmitEnabled = !isBeforeStart && !isAfterEnd && !hasSubmitted && !isInstructor;
 
   const handleAnswerChange = (name, value) => {
     setAnswers(prev => ({ ...prev, [name]: value }));
@@ -106,22 +108,7 @@ const StudentAssignmentView = () => {
     console.log(`Starting download for: ${fileName}`, url);
     const downloadToast = toast.loading(`Preparing ${fileName}...`);
     try {
-      // For URLs with fl_attachment, the server already sends the download header.
-      // We just need to trigger the browser's native download.
-      if (url.includes('fl_attachment')) {
-        const link = document.createElement('a');
-        link.href = url;
-        link.style.display = 'none';
-        document.body.appendChild(link);
-        link.click();
-        toast.success("Download started!", { id: downloadToast });
-        setTimeout(() => {
-          if (document.body.contains(link)) document.body.removeChild(link);
-        }, 100);
-        return;
-      }
-
-      // For other URLs (like raw PDFs), use fetch + blob to force download
+      // For Cloudflare R2 files, we'll use the blob method to force download
       const response = await fetch(url);
 
       if (!response.ok) {
@@ -140,18 +127,17 @@ const StudentAssignmentView = () => {
       link.style.display = 'none';
       document.body.appendChild(link);
       link.click();
-      
+
       toast.success("Download complete!", { id: downloadToast });
-      
+
       setTimeout(() => {
         if (document.body.contains(link)) document.body.removeChild(link);
         window.URL.revokeObjectURL(blobUrl);
       }, 200);
-      
+
     } catch (err) {
-      console.error("Advanced download failed:", err);
+      console.error("Download failed:", err);
       toast.error("Opening in new tab...", { id: downloadToast });
-      // Final fallback: open in a new tab so user can at least view/print
       window.open(url, '_blank');
     }
   };
@@ -165,7 +151,7 @@ const StudentAssignmentView = () => {
     formDataUpload.append("file", file);
 
     try {
-      const res = await fetch("http://localhost:5000/api/upload/assignment", {
+      const res = await fetch(`${API_URL}/upload/assignment`, {
         method: "POST",
         body: formDataUpload,
       });
@@ -185,10 +171,29 @@ const StudentAssignmentView = () => {
 
   const handleSubmit = async () => {
     if (!isSubmitEnabled) return;
+
+    // Validate links
+    const linkFields = assignment.submissionFields.filter(f => f.type === 'link');
+    for (const field of linkFields) {
+      const val = answers[field.name];
+      if (field.required && !val) {
+        toast.error(`${field.label} is required`);
+        return;
+      }
+      if (val) {
+        try {
+          new URL(val);
+        } catch (e) {
+          toast.error(`Please enter a valid URL for ${field.label}`);
+          return;
+        }
+      }
+    }
+
     setSubmitting(true);
 
     try {
-      const res = await fetch('http://localhost:5000/api/submissions', {
+      const res = await fetch(`${API_URL}/submissions`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -202,7 +207,10 @@ const StudentAssignmentView = () => {
       });
 
       if (res.ok) {
+        const data = await res.json();
         setHasSubmitted(true);
+        setSubmissionData(data);
+        toast.success("Assignment submitted successfully!");
       } else {
         const data = await res.json();
         alert(data.message || 'Failed to submit assignment');
@@ -240,10 +248,10 @@ const StudentAssignmentView = () => {
       <div className="create-assignment-form">
         {/* Section: Timeline & Status */}
         <div className="form-section card">
-          <div className="section-header">
+          {/* <div className="section-header">
             <h2>Timeline & Status</h2>
             <p className="section-subtitle">Important dates and submission status</p>
-          </div>
+          </div> */}
 
           <div className="form-grid grid-2">
             <div className={`timeline-item ${isBeforeStart ? 'active' : ''}`}>
@@ -298,7 +306,6 @@ const StudentAssignmentView = () => {
         <div className="form-section card">
           <div className="section-header">
             <h2>Description & Instructions</h2>
-            <p className="section-subtitle">Review the requirements for this assignment</p>
           </div>
           <div
             className="description-content html-content"
@@ -312,7 +319,6 @@ const StudentAssignmentView = () => {
           <div className="form-section card">
             <div className="section-header">
               <h2>Learning Resources</h2>
-              <p className="section-subtitle">Download attachments or watch reference videos</p>
             </div>
             <div className="form-grid" style={{ gap: '1rem' }}>
               {assignment.videoUrl && (
@@ -349,11 +355,10 @@ const StudentAssignmentView = () => {
         )}
 
         {/* Section: Submission */}
-        {assignment.submissionFields && assignment.submissionFields.length > 0 && !hasSubmitted && (
+        {assignment.submissionFields && assignment.submissionFields.length > 0 && !hasSubmitted && !isInstructor && (
           <div className="form-section card">
             <div className="section-header">
-              <h2>Your Submission</h2>
-              <p className="section-subtitle">Fill in the required fields and upload your work</p>
+              <h2>Submission</h2>
             </div>
             <div className="create-assignment-form" style={{ gap: '1.5rem' }}>
               {assignment.submissionFields.map((field, idx) => (
@@ -420,7 +425,61 @@ const StudentAssignmentView = () => {
               <CheckCircle size={48} />
             </div>
             <h2>Submission Received</h2>
-            <p className="text-secondary">You have already submitted this assignment. You can view your submissions in the dashboard.</p>
+            <p className="text-secondary">You have successfully submitted this assignment on {submissionData?.createdAt ? new Date(submissionData.createdAt).toLocaleString() : new Date().toLocaleString()}. Here is what you submitted:</p>
+
+            <div className="submission-summary card" style={{ marginTop: '2rem', textAlign: 'left', backgroundColor: 'var(--bg-main)', border: '1px solid var(--border-color)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem' }}>
+                <h4 style={{ margin: 0 }}>Your Work</h4>
+                {submissionData?.grade && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'rgba(34, 197, 94, 0.1)', padding: '4px 12px', borderRadius: '20px', border: '1px solid #22c55e' }}>
+                    <Star size={16} fill="#22c55e" color="#22c55e" />
+                    <span style={{ fontWeight: 700, color: '#15803d' }}>Grade: {submissionData.grade}/10</span>
+                  </div>
+                )}
+              </div>
+
+              {submissionData?.feedback && (
+                <div style={{ marginBottom: '1.5rem', padding: '12px', backgroundColor: 'rgba(59, 130, 246, 0.05)', borderRadius: '8px', borderLeft: '4px solid var(--primary)' }}>
+                  <span style={{ display: 'block', fontSize: '12px', color: 'var(--text-secondary)', fontWeight: 600, marginBottom: '4px' }}>Instructor Feedback:</span>
+                  <p style={{ margin: 0, fontSize: '14px', fontStyle: 'italic', color: 'var(--text-main)' }}>"{submissionData.feedback}"</p>
+                </div>
+              )}
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                {assignment.submissionFields.map((field, idx) => {
+                  if (field.type === 'file') {
+                    const fileUrl = submissionData?.attachmentUrl || attachmentUrl;
+                    return (
+                      <div key={idx} className="submission-item">
+                        <span className="label" style={{ display: 'block', fontSize: '12px', color: 'var(--text-secondary)', fontWeight: 600 }}>{field.label}</span>
+                        {fileUrl ? (
+                          <button
+                            onClick={() => handleDownload(fileUrl, fileUrl.split('/').pop())}
+                            className="file-link"
+                            style={{ background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer', padding: 0, fontSize: '14px', textDecoration: 'underline' }}
+                          >
+                            View Uploaded File
+                          </button>
+                        ) : <span style={{ fontSize: '14px', color: 'var(--text-muted)' }}>No file uploaded</span>}
+                      </div>
+                    );
+                  } else {
+                    const answer = submissionData?.answers?.[field.name] || answers[field.name];
+                    return (
+                      <div key={idx} className="submission-item">
+                        <span className="label" style={{ display: 'block', fontSize: '12px', color: 'var(--text-secondary)', fontWeight: 600 }}>{field.label}</span>
+                        {answer ? (
+                          <a href={answer} target="_blank" rel="noopener noreferrer" style={{ fontSize: '14px', color: 'var(--primary)', textDecoration: 'underline' }}>
+                            {answer}
+                          </a>
+                        ) : <span style={{ fontSize: '14px', color: 'var(--text-muted)' }}>No link provided</span>}
+                      </div>
+                    );
+                  }
+                })}
+              </div>
+            </div>
+
             <button className="btn btn-outline mt-6" style={{ margin: '1.5rem auto 0' }} onClick={() => navigate('/student/learn')}>
               Back to Learn
             </button>

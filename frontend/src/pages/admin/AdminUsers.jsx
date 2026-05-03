@@ -1,22 +1,31 @@
+import { API_URL } from '../../config';
 import { useState, useEffect } from 'react';
-import { Plus, Edit2, CheckCircle, XCircle, Search, Filter, MoreVertical, ChevronDown, Activity, Users, Shield } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Plus, Edit2, CheckCircle, XCircle, Search, Filter, MoreVertical, ChevronDown, Activity, Users, Shield, Trash2 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { motion } from 'framer-motion';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import './AdminUsers.css';
 
 const AdminUsers = () => {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('student');
   const [showModal, setShowModal] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
-  
-  // Create a local state to mock updates
+
   const [usersList, setUsersList] = useState([]);
   const [batches, setBatches] = useState([]);
+  const [creationPermissions, setCreationPermissions] = useState({
+    publishAssignments: true,
+    publishLectures: true,
+    publishResources: true,
+    viewStudents: true
+  });
 
   const fetchUsers = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/users');
+      const res = await fetch(`${API_URL}/users`);
       const data = await res.json();
       setUsersList(data);
     } catch (err) {
@@ -26,7 +35,7 @@ const AdminUsers = () => {
 
   const fetchBatches = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/batches');
+      const res = await fetch(`${API_URL}/batches`);
       const data = await res.json();
       setBatches(data);
     } catch (err) {
@@ -41,14 +50,14 @@ const AdminUsers = () => {
 
   const filteredUsers = usersList.filter(u => {
     const matchesTab = u.role === activeTab;
-    const matchesSearch = u.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          u.email.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = u.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      u.email.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesTab && matchesSearch;
   });
 
   const handleToggleStatus = async (userId) => {
     try {
-      const res = await fetch(`http://localhost:5000/api/users/${userId}/toggle-status`, { method: 'PUT' });
+      const res = await fetch(`${API_URL}/users/${userId}/toggle-status`, { method: 'PUT' });
       if (res.ok) {
         fetchUsers();
       }
@@ -57,9 +66,26 @@ const AdminUsers = () => {
     }
   };
 
+  const handleDeleteUser = async (userId) => {
+    if (!window.confirm("Are you sure you want to delete this user? This action cannot be undone.")) return;
+
+    try {
+      const res = await fetch(`${API_URL}/users/${userId}`, { method: 'DELETE' });
+      if (res.ok) {
+        toast.success("User deleted successfully");
+        fetchUsers();
+        if (showModal) setShowModal(false);
+      } else {
+        toast.error("Failed to delete user");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Error deleting user");
+    }
+  };
+
   const handleEdit = (user) => {
-    setEditingUser(user);
-    setShowModal(true);
+    navigate(`/admin/users/edit/${user._id}`);
   };
 
   const handleCreate = () => {
@@ -67,10 +93,35 @@ const AdminUsers = () => {
     setShowModal(true);
   };
 
-  const handleSaveUser = (e) => {
+  const handleSaveUser = async (e) => {
     e.preventDefault();
-    // Normally you'd send data to backend here
-    setShowModal(false);
+    const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData.entries());
+
+    // Add permissions for instructors
+    if (activeTab === 'instructor') {
+      data.permissions = creationPermissions;
+    }
+
+    try {
+      const res = await fetch(`${API_URL}/users`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...data, role: activeTab })
+      });
+
+      if (res.ok) {
+        toast.success(`${activeTab.charAt(0).toUpperCase() + activeTab.slice(1)} created successfully`);
+        fetchUsers();
+        setShowModal(false);
+      } else {
+        const error = await res.json();
+        toast.error(error.message || "Failed to create user");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Error creating user");
+    }
   };
 
   const getRoleBadge = (role) => {
@@ -91,7 +142,7 @@ const AdminUsers = () => {
   ];
 
   return (
-    <motion.div 
+    <motion.div
       className="admin-users-container"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
@@ -107,59 +158,11 @@ const AdminUsers = () => {
         </button>
       </div>
 
-      {/* Platform Analytics Widget */}
-      <div className="mb-8" style={{ display: 'grid', gridTemplateColumns: '1fr 3fr', gap: '1.5rem' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <div className="card" style={{ padding: '1.25rem' }}>
-            <div style={{ color: 'var(--text-muted)', fontSize: '13px', fontWeight: 500, marginBottom: '0.25rem' }}>Total Users</div>
-            <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              {usersList.length} <Users size={20} color="var(--primary)" />
-            </div>
-          </div>
-          <div className="card" style={{ padding: '1.25rem' }}>
-            <div style={{ color: 'var(--text-muted)', fontSize: '13px', fontWeight: 500, marginBottom: '0.25rem' }}>Active Accounts</div>
-            <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              {usersList.filter(u => u.isActive).length} <Activity size={20} color="var(--success)" />
-            </div>
-          </div>
-          <div className="card" style={{ padding: '1.25rem' }}>
-            <div style={{ color: 'var(--text-muted)', fontSize: '13px', fontWeight: 500, marginBottom: '0.25rem' }}>System Health</div>
-            <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              100% <Shield size={20} color="var(--warning)" />
-            </div>
-          </div>
-        </div>
-        
-        <div className="card" style={{ padding: '1.5rem' }}>
-          <h2 className="section-title mb-4">Platform Engagement Metrics</h2>
-          <div style={{ width: '100%', height: '220px' }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={platformData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="colorActive" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="var(--primary)" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border-color)" />
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill: 'var(--text-muted)', fontSize: 12}} />
-                <YAxis axisLine={false} tickLine={false} tick={{fill: 'var(--text-muted)', fontSize: 12}} />
-                <Tooltip 
-                  contentStyle={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-color)', borderRadius: '8px', border: '1px solid var(--border-color)' }}
-                  itemStyle={{ color: 'var(--text-main)', fontSize: '13px' }}
-                />
-                <Area type="monotone" dataKey="active" stroke="var(--primary)" strokeWidth={3} fillOpacity={1} fill="url(#colorActive)" name="Active Users" />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      </div>
-
       <div className="card admin-table-card">
         <div className="admin-table-header">
           <div className="admin-tabs">
             {['student', 'instructor', 'admin'].map(tab => (
-              <button 
+              <button
                 key={tab}
                 className={`admin-tab-btn ${activeTab === tab ? 'active' : ''}`}
                 onClick={() => setActiveTab(tab)}
@@ -168,13 +171,13 @@ const AdminUsers = () => {
               </button>
             ))}
           </div>
-          
+
           <div className="admin-table-actions">
             <div className="search-box-small">
               <Search size={16} className="search-icon-small" />
-              <input 
-                type="text" 
-                placeholder="Search users..." 
+              <input
+                type="text"
+                placeholder="Search users..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 className="search-input-small"
@@ -194,7 +197,7 @@ const AdminUsers = () => {
                 <th>Role</th>
                 {activeTab !== 'admin' && <th>Code / Batch</th>}
                 <th>Status</th>
-                <th style={{textAlign: 'right'}}>Actions</th>
+                <th style={{ textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -224,18 +227,21 @@ const AdminUsers = () => {
                     )}
                     <td>
                       <label className="toggle-switch">
-                        <input 
-                          type="checkbox" 
-                          checked={user.isActive} 
-                          onChange={() => handleToggleStatus(user._id)} 
+                        <input
+                          type="checkbox"
+                          checked={user.isActive}
+                          onChange={() => handleToggleStatus(user._id)}
                         />
                         <span className="toggle-slider"></span>
                       </label>
                     </td>
-                    <td style={{textAlign: 'right'}}>
+                    <td style={{ textAlign: 'right' }}>
                       <div className="action-buttons-right">
                         <button className="btn btn-ghost btn-sm" onClick={() => handleEdit(user)}>
                           <Edit2 size={16} /> Edit
+                        </button>
+                        <button className="btn btn-ghost btn-sm text-danger" onClick={() => handleDeleteUser(user._id)} style={{ color: '#ef4444' }}>
+                          <Trash2 size={16} />
                         </button>
                       </div>
                     </td>
@@ -259,75 +265,95 @@ const AdminUsers = () => {
         <div className="modal-overlay" onClick={() => setShowModal(false)}>
           <div className="modal-content" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
-              <h2>{editingUser ? 'Edit User Profile' : `Create New ${activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}`}</h2>
+              <h2>Create New {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}</h2>
               <button className="modal-close" onClick={() => setShowModal(false)}>
                 <ChevronDown size={24} />
               </button>
             </div>
-            
+
             <form onSubmit={handleSaveUser}>
               <div className="modal-body">
                 <div className="input-group">
                   <label className="input-label">Full Name *</label>
-                  <input type="text" className="input-field" required defaultValue={editingUser?.name || ''} placeholder="John Doe" />
+                  <input type="text" name="name" className="input-field" required placeholder="John Doe" />
+                </div>
+
+                <div className="grid-2">
+                  <div className="input-group">
+                    <label className="input-label">Email Address *</label>
+                    <input type="email" name="email" className="input-field" required placeholder="john@example.com" />
+                  </div>
+                  <div className="input-group">
+                    <label className="input-label">Phone Number</label>
+                    <input type="tel" name="phone" className="input-field" placeholder="+91 00000 00000" />
+                  </div>
+                </div>
+
+                <div className="grid-2">
+                  <div className="input-group">
+                    <label className="input-label">Password *</label>
+                    <input type="password" name="password" className="input-field" required placeholder="••••••••" />
+                  </div>
+                  <div className="input-group">
+                    <label className="input-label">Date of Birth</label>
+                    <input type="date" name="dateOfBirth" className="input-field" />
+                  </div>
                 </div>
 
                 <div className="input-group">
-                  <label className="input-label">Email Address *</label>
-                  <input type="email" className="input-field" required defaultValue={editingUser?.email || ''} placeholder="john@example.com" />
+                  <label className="input-label">Address</label>
+                  <textarea name="address" className="input-field" placeholder="Full residential address" style={{ height: '60px', resize: 'none' }}></textarea>
                 </div>
 
-                {!editingUser && (
-                  <div className="input-group">
-                    <label className="input-label">Password *</label>
-                    <input type="password" className="input-field" required placeholder="••••••••" />
-                  </div>
-                )}
-
                 {activeTab === 'student' && (
-                  <div className="grid-2 mt-4">
-                    <div className="input-group">
-                      <label className="input-label">Student Code</label>
-                      <input type="text" className="input-field" defaultValue={editingUser?.code || ''} placeholder="CTC01_001" />
-                    </div>
-                    <div className="input-group">
-                      <label className="input-label">Batch</label>
-                      <select className="input-field" defaultValue={editingUser?.batch || ''}>
-                        <option value="">Select Batch</option>
-                        {batches.map(b => <option key={b._id} value={b.name}>{b.name}</option>)}
-                      </select>
-                    </div>
+                  <div className="input-group">
+                    <label className="input-label">Batch</label>
+                    <select name="batch" className="input-field" required>
+                      <option value="">Select Batch</option>
+                      {batches.map(b => <option key={b._id} value={b.name}>{b.name}</option>)}
+                    </select>
                   </div>
                 )}
 
                 {activeTab === 'instructor' && (
-                  <div className="mt-4">
-                    <div className="input-group">
-                      <label className="input-label">Instructor Code</label>
-                      <input type="text" className="input-field" defaultValue={editingUser?.code || ''} placeholder="INS_001" />
-                    </div>
-                    
-                    <div className="form-section mt-4">
-                      <div className="form-section-header">
-                        <span>Permissions</span>
+                  <div className="form-section mt-4" style={{ backgroundColor: 'var(--bg-hover)', padding: '1rem', borderRadius: '8px' }}>
+                    <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-main)', marginBottom: '10px' }}>Instructor Permissions</div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <input
+                          type="checkbox"
+                          id="p-assign"
+                          checked={creationPermissions.publishAssignments}
+                          onChange={e => setCreationPermissions(prev => ({ ...prev, publishAssignments: e.target.checked }))}
+                        />
+                        <label htmlFor="p-assign" style={{ fontSize: '12px', cursor: 'pointer' }}>Publish Assignments</label>
                       </div>
-                      <div className="form-section-content">
-                        <div className="checkbox-group mt-0">
-                          <input type="checkbox" id="p-assign" defaultChecked={editingUser?.permissions?.publishAssignments ?? true} /> 
-                          <label htmlFor="p-assign">Publish Assignments</label>
-                        </div>
-                        <div className="checkbox-group">
-                          <input type="checkbox" id="p-lect" defaultChecked={editingUser?.permissions?.publishLectures ?? true} /> 
-                          <label htmlFor="p-lect">Publish Lectures</label>
-                        </div>
-                        <div className="checkbox-group">
-                          <input type="checkbox" id="p-res" defaultChecked={editingUser?.permissions?.publishResources ?? true} /> 
-                          <label htmlFor="p-res">Publish Resources</label>
-                        </div>
-                        <div className="checkbox-group">
-                          <input type="checkbox" id="p-view" defaultChecked={editingUser?.permissions?.viewStudents ?? true} /> 
-                          <label htmlFor="p-view">View Students Data</label>
-                        </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <input
+                          type="checkbox"
+                          id="p-lect"
+                          checked={creationPermissions.publishLectures}
+                          onChange={e => setCreationPermissions(prev => ({ ...prev, publishLectures: e.target.checked }))}
+                        />
+                        <label htmlFor="p-lect" style={{ fontSize: '12px', cursor: 'pointer' }}>Publish Lectures</label>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <input
+                          type="checkbox"
+                          id="p-res"
+                          checked={creationPermissions.publishResources}
+                          onChange={e => setCreationPermissions(prev => ({ ...prev, publishResources: e.target.checked }))}
+                        />
+                        <label htmlFor="p-res" style={{ fontSize: '12px', cursor: 'pointer' }}>Publish Resources</label>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <input
+                          type="checkbox"
+                          id="p-view"
+                          checked={creationPermissions.viewStudents}
+                          onChange={e => setCreationPermissions(prev => ({ ...prev, viewStudents: e.target.checked }))}
+                        />
+                        <label htmlFor="p-view" style={{ fontSize: '12px', cursor: 'pointer' }}>View Students Data</label>
                       </div>
                     </div>
                   </div>
@@ -336,7 +362,7 @@ const AdminUsers = () => {
 
               <div className="modal-footer">
                 <button type="button" className="btn btn-outline" onClick={() => setShowModal(false)}>Cancel</button>
-                <button type="submit" className="btn btn-primary">{editingUser ? 'Save Changes' : 'Create User'}</button>
+                <button type="submit" className="btn btn-primary">Create User</button>
               </div>
             </form>
           </div>

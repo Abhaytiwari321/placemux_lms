@@ -1,3 +1,4 @@
+import { API_URL } from '../../config';
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -70,7 +71,7 @@ const EditAssignment = () => {
 
   const fetchBatches = async () => {
     try {
-      const res = await fetch("http://localhost:5000/api/batches");
+      const res = await fetch(`${API_URL}/batches`);
       const data = await res.json();
       setBatches(data);
     } catch (err) {
@@ -81,7 +82,7 @@ const EditAssignment = () => {
 
   const fetchAssignment = async () => {
     try {
-      const res = await fetch(`http://localhost:5000/api/assignments/${id}`);
+      const res = await fetch(`${API_URL}/assignments/${id}`);
       if (!res.ok) throw new Error("Failed to fetch assignment");
       const data = await res.json();
       
@@ -168,7 +169,7 @@ const EditAssignment = () => {
     formDataUpload.append("file", file);
 
     try {
-      const res = await fetch("http://localhost:5000/api/upload/assignment", {
+      const res = await fetch(`${API_URL}/upload/assignment`, {
         method: "POST",
         body: formDataUpload,
       });
@@ -240,7 +241,7 @@ const EditAssignment = () => {
     const loadingToast = toast.loading("Updating assignment...");
 
     try {
-      const res = await fetch(`http://localhost:5000/api/assignments/${id}`, {
+      const res = await fetch(`${API_URL}/assignments/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
@@ -390,7 +391,7 @@ const EditAssignment = () => {
             </div>
 
             <div className="form-group">
-              <label className="label">Upload Files to Cloudinary</label>
+              <label className="label">Upload Files to Cloudflare R2</label>
               
               <div className="file-upload-area">
                 <input

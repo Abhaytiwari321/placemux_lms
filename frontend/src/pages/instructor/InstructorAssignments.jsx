@@ -1,3 +1,4 @@
+import { API_URL } from '../../config';
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -14,6 +15,7 @@ import {
   ExternalLink,
   Video,
   X,
+  Eye,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import "./InstructorAssignments.css";
@@ -33,7 +35,7 @@ const InstructorAssignments = () => {
 
   const fetchBatches = async () => {
     try {
-      const res = await fetch("http://localhost:5000/api/batches");
+      const res = await fetch(`${API_URL}/batches`);
       const data = await res.json();
       setBatches(["All", ...data.map((b) => b.name)]);
     } catch (err) {
@@ -43,7 +45,7 @@ const InstructorAssignments = () => {
 
   const fetchAssignments = async () => {
     try {
-      const res = await fetch("http://localhost:5000/api/assignments");
+      const res = await fetch(`${API_URL}/assignments`);
       const data = await res.json();
       setAssignments(data);
       setLoading(false);
@@ -56,7 +58,7 @@ const InstructorAssignments = () => {
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this assignment?")) {
       try {
-        const res = await fetch(`http://localhost:5000/api/assignments/${id}`, {
+        const res = await fetch(`${API_URL}/assignments/${id}`, {
           method: "DELETE",
         });
         if (res.ok) {
@@ -142,6 +144,14 @@ const InstructorAssignments = () => {
               <div className="assignment-card-header">
                 <div className="batch-tag">{assignment.batch}</div>
                 <div className="assignment-actions">
+                  <button
+                    className="icon-btn-sm"
+                    onClick={() => navigate(`/instructor/assignments/view/${assignment._id}`)}
+                    title="View as Student"
+                    style={{ marginRight: '4px' }}
+                  >
+                    <Eye size={16} />
+                  </button>
                   <button
                     className="icon-btn-sm"
                     onClick={() => navigate(`/instructor/assignments/edit/${assignment._id}`)}

@@ -1,35 +1,50 @@
+import { API_URL } from '../../config';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   FileText, Search, Calendar, CheckCircle, Clock, 
-  ChevronRight, ArrowRight, ExternalLink
+  ChevronRight, ArrowRight, ExternalLink, Star
 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { motion } from 'framer-motion';
 import './StudentAssignments.css';
 
 const StudentAssignments = () => {
-  const navigate = useNavigate();
-  const [assignments, setAssignments] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState('all'); // all, pending, submitted
+  const { user } = useAuth();
+  const [submissions, setSubmissions] = useState([]);
 
   useEffect(() => {
-    fetch('http://localhost:5000/api/assignments')
-      .then(res => res.json())
-      .then(data => {
-        setAssignments(data);
-        setLoading(false);
-      })
-      .catch(err => {
+    const fetchData = async () => {
+      try {
+        const [assignmentsRes, submissionsRes] = await Promise.all([
+          fetch(`${API_URL}/assignments`),
+          fetch(`${API_URL}/submissions/student/${user?._id || 'mock-student'}`)
+        ]);
+        
+        const assignmentsData = await assignmentsRes.json();
+        const submissionsData = await submissionsRes.json();
+        
+        setAssignments(assignmentsData);
+        setSubmissions(submissionsData);
+      } catch (err) {
         console.error(err);
+      } finally {
         setLoading(false);
-      });
-  }, []);
+      }
+    };
+    
+    fetchData();
+  }, [user]);
+
+  const getSubmissionForAssignment = (assignmentId) => {
+    return submissions.find(s => s.assignmentId === assignmentId);
+  };
 
   const filteredAssignments = assignments.filter(a => {
+    const sub = getSubmissionForAssignment(a._id);
     if (filter === 'all') return true;
-    // In a real app, we'd check if the student has submitted.
-    // For now, we'll just show all.
+    if (filter === 'pending') return !sub;
+    if (filter === 'submitted') return !!sub;
     return true;
   });
 
@@ -83,10 +98,28 @@ const StudentAssignments = () => {
             >
               <div className="assignment-item-content">
                 <div className="assignment-status-icon">
-                  <Clock size={20} className="text-warning" />
+                  {getSubmissionForAssignment(assignment._id) ? (
+                    <CheckCircle size={20} className="text-success" />
+                  ) : (
+                    <Clock size={20} className="text-warning" />
+                  )}
                 </div>
                 <div className="assignment-item-info">
-                  <div className="batch-badge">{assignment.batch}</div>
+                  <div style={{ display: 'flex', gap: '8px', marginBottom: '4px' }}>
+                    <div className="batch-badge">{assignment.batch}</div>
+                    {getSubmissionForAssignment(assignment._id) && (
+                      <div className={`batch-badge ${getSubmissionForAssignment(assignment._id).grade ? 'grade-badge-active' : 'status-badge-submitted'}`}>
+                        {getSubmissionForAssignment(assignment._id).grade ? (
+                          <>
+                            <Star size={12} fill="currentColor" />
+                            <span>Score: {getSubmissionForAssignment(assignment._id).grade}/10</span>
+                          </>
+                        ) : (
+                          <span>Submitted</span>
+                        )}
+                      </div>
+                    )}
+                  </div>
                   <h3>{assignment.title}</h3>
                   <div className="assignment-meta">
                     <span><Calendar size={14} /> Due: {new Date(assignment.endDate).toLocaleDateString()}</span>

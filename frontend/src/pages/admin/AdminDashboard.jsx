@@ -1,3 +1,4 @@
+import { API_URL } from '../../config';
 import { useState, useEffect } from 'react';
 import { Users, Shield, BookOpen, Activity, ArrowUpRight } from 'lucide-react';
 // Reuse InstructorDashboard styles for stats
@@ -7,7 +8,7 @@ const AdminDashboard = () => {
   const [usersList, setUsersList] = useState([]);
   
   useEffect(() => {
-    fetch('http://localhost:5000/api/users')
+    fetch(`${API_URL}/users`)
       .then(res => res.json())
       .then(data => setUsersList(data))
       .catch(err => {

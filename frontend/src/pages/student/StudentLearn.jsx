@@ -1,37 +1,61 @@
+import { API_URL } from '../../config';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, PlayCircle, FileText, Link as LinkIcon, Filter, ArrowRight, Video } from 'lucide-react';
+import { Search, PlayCircle, FileText, Link as LinkIcon, Filter, ArrowRight, Video, Star } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import './StudentLearn.css';
 
 const StudentLearn = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const { user } = useAuth();
   const [dbAssignments, setDbAssignments] = useState([]);
   const [dbLectures, setDbLectures] = useState([]);
   const [dbResources, setDbResources] = useState([]);
+  const [submissions, setSubmissions] = useState([]);
 
   useEffect(() => {
-    fetch('http://localhost:5000/api/assignments')
-      .then(res => res.json())
-      .then(data => setDbAssignments(data))
-      .catch(err => console.error("Error fetching assignments:", err));
+    const fetchData = async () => {
+      try {
+        const [assignRes, lectRes, resRes, subRes] = await Promise.all([
+          fetch(`${API_URL}/assignments`),
+          fetch(`${API_URL}/lectures`),
+          fetch(`${API_URL}/resources`),
+          fetch(`${API_URL}/submissions/student/${user?._id || 'mock-student'}`)
+        ]);
 
-    fetch('http://localhost:5000/api/lectures')
-      .then(res => res.json())
-      .then(data => setDbLectures(data))
-      .catch(err => console.error("Error fetching lectures:", err));
+        setDbAssignments(await assignRes.json());
+        setDbLectures(await lectRes.json());
+        setDbResources(await resRes.json());
+        setSubmissions(await subRes.json());
+      } catch (err) {
+        console.error("Error fetching content:", err);
+      }
+    };
 
-    fetch('http://localhost:5000/api/resources')
-      .then(res => res.json())
-      .then(data => setDbResources(data))
-      .catch(err => console.error("Error fetching resources:", err));
-  }, []);
+    fetchData();
+  }, [user]);
+
+  const getSubmissionForAssignment = (assignmentId) => {
+    return submissions.find(s => s.assignmentId === assignmentId);
+  };
 
   // Combine and sort all content by date (newest first)
   const allContent = [
-    ...dbAssignments.map(a => ({ ...a, type: 'assignment', date: a.startDate, tags: ['Required', 'Graded'] })),
-    ...dbLectures.map(l => ({ ...l, type: 'lecture', date: l.createdAt, tags: ['Video', 'Lecture'] })),
+    ...dbAssignments.map(a => {
+      const sub = getSubmissionForAssignment(a._id);
+      return {
+        ...a,
+        type: 'assignment',
+        date: a.startDate,
+        submission: sub,
+        tags: []
+      };
+    }),
+    ...dbLectures
+      .filter(l => l.publishToAll || (l.batches && l.batches.includes(user?.batch)))
+      .map(l => ({ ...l, type: 'lecture', date: l.openDate || l.createdAt, tags: [] })),
     ...dbResources.map(r => ({ ...r, type: 'resource', date: r.createdAt, tags: ['Reading', 'Material'] }))
   ].sort((a, b) => new Date(b.date) - new Date(a.date));
 
@@ -52,6 +76,12 @@ const StudentLearn = () => {
       case 'resource': return <LinkIcon size={24} />;
       default: return <FileText size={24} />;
     }
+  };
+
+  const stripHtml = (html) => {
+    const tmp = document.createElement("DIV");
+    tmp.innerHTML = html || "";
+    return tmp.textContent || tmp.innerText || "";
   };
 
   return (
@@ -124,15 +154,33 @@ const StudentLearn = () => {
                 </div>
 
                 <h3 className="card-item-title">{item.title}</h3>
-                <div
-                  className="card-item-desc"
-                  dangerouslySetInnerHTML={{ __html: item.description.substring(0, 120) + (item.description.length > 120 ? '...' : '') }}
-                ></div>
+                <div className="card-item-desc">
+                  {stripHtml(item.description).substring(0, 120)}
+                  {stripHtml(item.description).length > 120 ? '...' : ''}
+                </div>
 
                 <div className="card-mini-tags">
                   {item.tags.map(tag => (
                     <span key={tag} className="mini-tag">{tag}</span>
                   ))}
+                  {item.type === 'assignment' && item.submission && (
+                    <span className="mini-tag" style={{
+                      backgroundColor: item.submission.grade ? 'rgba(34, 197, 94, 0.1)' : 'rgba(59, 130, 246, 0.1)',
+                      color: item.submission.grade ? '#15803d' : 'var(--primary)',
+                      border: `1px solid ${item.submission.grade ? '#22c55e' : 'var(--primary-50)'}`,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      fontWeight: 700
+                    }}>
+                      {item.submission.grade ? (
+                        <>
+                          <Star size={12} fill="currentColor" />
+                          Grade: {item.submission.grade}/10
+                        </>
+                      ) : 'Submitted'}
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -143,13 +191,35 @@ const StudentLearn = () => {
                     if (item.type === 'assignment') {
                       navigate(`/student/assignments/${item._id}`, { state: { assignment: item } });
                     } else if (item.type === 'lecture') {
-                      alert(`Watching lecture: ${item.title}`);
+                      const openDate = new Date(item.openDate || item.date);
+                      const now = new Date();
+
+                      // Normalize dates to ignore time for more intuitive "today" comparison
+                      const openDateOnly = new Date(openDate.getFullYear(), openDate.getMonth(), openDate.getDate());
+                      const todayOnly = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+                      if (todayOnly < openDateOnly) {
+                        toast(`Not opened yet! This lecture scheduled for ${openDate.toLocaleDateString(undefined, { dateStyle: 'long' })}`, {
+                          icon: '⚠️',
+                          style: {
+                            borderRadius: '10px',
+                            background: '#fff7ed',
+                            color: '#9a3412',
+                            border: '1px solid #fed7aa',
+                            fontWeight: '600'
+                          }
+                        });
+                      } else {
+                        navigate(`/student/lectures/${item._id}`);
+                      }
                     } else {
                       window.open(item.url || '#', '_blank');
                     }
                   }}
+                  style={{
+                    opacity: (item.type === 'lecture' && new Date(new Date(item.openDate || item.date).getFullYear(), new Date(item.openDate || item.date).getMonth(), new Date(item.openDate || item.date).getDate()) > new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())) ? 0.7 : 1
+                  }}
                 >
-                  {item.type === 'lecture' ? 'Watch' : item.type === 'assignment' ? 'View Task' : 'Open Link'}
                   <ArrowRight size={16} />
                 </button>
               </div>

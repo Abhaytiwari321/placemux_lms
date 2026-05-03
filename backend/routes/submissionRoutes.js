@@ -23,7 +23,17 @@ router.get('/assignment/:assignmentId', async (req, res) => {
   }
 });
 
-// Check if a student has submitted an assignment
+// Get all submissions for a student
+router.get('/student/:studentId', async (req, res) => {
+  try {
+    const submissions = await Submission.find({ studentId: req.params.studentId });
+    res.json(submissions);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// Check if a student has submitted a specific assignment
 router.get('/student/:assignmentId/:studentId', async (req, res) => {
   try {
     const submission = await Submission.findOne({ 
@@ -57,6 +67,24 @@ router.post('/', async (req, res) => {
     });
     const newSubmission = await submission.save();
     res.status(201).json(newSubmission);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+});
+
+// Update submission grade (Instructor)
+router.put('/:id/grade', async (req, res) => {
+  try {
+    const { grade, feedback } = req.body;
+    const submission = await Submission.findByIdAndUpdate(
+      req.params.id,
+      { grade, feedback },
+      { new: true }
+    );
+    if (!submission) {
+      return res.status(404).json({ message: 'Submission not found' });
+    }
+    res.json(submission);
   } catch (err) {
     res.status(400).json({ message: err.message });
   }

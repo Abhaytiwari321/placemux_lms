@@ -12,6 +12,17 @@ router.get('/', async (req, res) => {
   }
 });
 
+// Get lecture by ID
+router.get('/:id', async (req, res) => {
+  try {
+    const lecture = await Lecture.findById(req.params.id);
+    if (!lecture) return res.status(404).json({ message: 'Lecture not found' });
+    res.json(lecture);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 // Create new lecture
 router.post('/', async (req, res) => {
   try {
@@ -20,6 +31,32 @@ router.post('/', async (req, res) => {
     res.status(201).json(newLecture);
   } catch (err) {
     res.status(400).json({ message: err.message });
+  }
+});
+
+// Update lecture
+router.put('/:id', async (req, res) => {
+  try {
+    const lecture = await Lecture.findByIdAndUpdate(
+      req.params.id,
+      { ...req.body, updatedAt: new Date() },
+      { new: true }
+    );
+    if (!lecture) return res.status(404).json({ message: 'Lecture not found' });
+    res.json(lecture);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+});
+
+// Delete lecture
+router.delete('/:id', async (req, res) => {
+  try {
+    const lecture = await Lecture.findByIdAndDelete(req.params.id);
+    if (!lecture) return res.status(404).json({ message: 'Lecture not found' });
+    res.json({ message: 'Lecture deleted successfully' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
   }
 });
 

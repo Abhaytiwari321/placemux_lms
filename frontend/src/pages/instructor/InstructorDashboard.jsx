@@ -1,3 +1,4 @@
+import { API_URL } from '../../config';
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { 
@@ -32,13 +33,13 @@ const InstructorDashboard = () => {
 
   useEffect(() => {
     // Fetch students count
-    fetch('http://localhost:5000/api/users?role=student')
+    fetch(`${API_URL}/users?role=student`)
       .then(res => res.json())
       .then(data => setStudentsCount(data.length))
       .catch(err => console.error(err));
 
     // Fetch batches
-    fetch('http://localhost:5000/api/batches')
+    fetch(`${API_URL}/batches`)
       .then(res => res.json())
       .then(data => setBatches(data))
       .catch(err => console.error(err));
@@ -90,14 +91,14 @@ const InstructorDashboard = () => {
           const formData = new FormData();
           formData.append('video', videoFile);
           
-          const uploadRes = await fetch('http://localhost:5000/api/upload/video', {
+          const uploadRes = await fetch(`${API_URL}/upload/video`, {
             method: 'POST',
             body: formData,
           });
           
           if (!uploadRes.ok) {
             setUploadingVideo(false);
-            throw new Error('Failed to upload video to Cloudinary');
+            throw new Error('Failed to upload video to Cloudflare R2');
           }
           
           const uploadData = await uploadRes.json();
@@ -105,7 +106,7 @@ const InstructorDashboard = () => {
           setUploadingVideo(false);
         }
 
-        const response = await fetch('http://localhost:5000/api/assignments', {
+        const response = await fetch(`${API_URL}/assignments`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ title, description, batch: selectedBatch, startDate, endDate, githubLink, liveLink, otherLink, requireGithub, videoUrl: uploadedVideoUrl })
@@ -201,13 +202,13 @@ const InstructorDashboard = () => {
               </div>
             </button>
             
-            <button className="btn btn-outline" style={{justifyContent: 'flex-start', padding: '1rem', borderStyle: 'dashed'}} onClick={() => alert('Opening feedback system...')}>
+            <button className="btn btn-outline" style={{justifyContent: 'flex-start', padding: '1rem', borderStyle: 'dashed'}} onClick={() => navigate('/instructor/lectures/create')}>
               <div style={{backgroundColor: 'var(--warning-light)', padding: '0.5rem', borderRadius: '8px', marginRight: '1rem'}}>
-                <CheckCircle size={20} color="var(--warning)" />
+                <Video size={20} color="var(--warning)" />
               </div>
               <div style={{textAlign: 'left'}}>
-                <div style={{fontWeight: 600, color: 'var(--text-main)', fontSize: '14px'}}>Grade Pending Submissions</div>
-                <div style={{fontSize: '12px', color: 'var(--text-muted)'}}>12 submissions require your feedback</div>
+                <div style={{fontWeight: 600, color: 'var(--text-main)', fontSize: '14px'}}>Create New Lecture</div>
+                <div style={{fontSize: '12px', color: 'var(--text-muted)'}}>Videos, links, and scheduled content</div>
               </div>
             </button>
           </div>
@@ -341,7 +342,7 @@ const InstructorDashboard = () => {
 
                     <div className="form-section mt-4">
                       <button type="button" className="form-section-header" onClick={() => toggleSection('attachments')}>
-                        <span>Video Lesson (Cloudinary)</span>
+                        <span>Video Lesson (Cloudflare R2)</span>
                         {expandedSections.attachments ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
                       </button>
                       {expandedSections.attachments && (
