@@ -129,14 +129,10 @@ const EditUser = () => {
       transition={{ duration: 0.4 }}
       style={{ maxWidth: '800px', margin: '0 auto', padding: '2rem' }}
     >
-      <div className="page-header mb-8" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div>
-          <button className="btn-back" onClick={() => navigate('/admin/users')} style={{ background: 'none', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', color: 'var(--text-muted)', marginBottom: '16px' }}>
-            <ArrowLeft size={18} /> Back to Users
-          </button>
-          <h1 className="page-title">Edit {userData.role.charAt(0).toUpperCase() + userData.role.slice(1)}</h1>
-          <p className="page-subtitle">Update profile details and permissions for {userData.name}</p>
-        </div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+        <button className="btn-back" onClick={() => navigate('/admin/users')} style={{ background: 'none', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', color: 'var(--text-muted)' }}>
+          <ArrowLeft size={18} /> Back to Users
+        </button>
         <button className="btn btn-outline text-danger" onClick={handleDelete} style={{ color: '#ef4444', borderColor: '#ef4444' }}>
           <Trash2 size={18} /> <span>Delete User</span>
         </button>

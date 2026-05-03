@@ -55,12 +55,7 @@ const StudentAssignments = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
     >
-      <div className="page-header mb-8">
-        <div className="header-info">
-          <h1 className="page-title">My Assignments</h1>
-          <p className="page-subtitle">Track your progress and submit your work.</p>
-        </div>
-      </div>
+
 
       <div className="card filter-bar mb-6">
         <div className="filter-tabs">

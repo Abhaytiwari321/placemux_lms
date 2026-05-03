@@ -148,31 +148,9 @@ const AdminUsers = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
     >
-      <div className="page-header mb-6">
-        <div>
-          <h1 className="page-title">User Management</h1>
-          <p className="page-subtitle">Manage system access, roles, and status.</p>
-        </div>
-        <button className="btn btn-primary" onClick={handleCreate}>
-          <Plus size={18} /> <span>Add New User</span>
-        </button>
-      </div>
-
-      <div className="card admin-table-card">
-        <div className="admin-table-header">
-          <div className="admin-tabs">
-            {['student', 'instructor', 'admin'].map(tab => (
-              <button
-                key={tab}
-                className={`admin-tab-btn ${activeTab === tab ? 'active' : ''}`}
-                onClick={() => setActiveTab(tab)}
-              >
-                {tab.charAt(0).toUpperCase() + tab.slice(1)}s
-              </button>
-            ))}
-          </div>
-
-          <div className="admin-table-actions">
+      <div className="card admin-table-card" style={{ marginTop: '1rem' }}>
+        <div className="admin-table-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
             <div className="search-box-small">
               <Search size={16} className="search-icon-small" />
               <input
@@ -183,8 +161,26 @@ const AdminUsers = () => {
                 className="search-input-small"
               />
             </div>
+            
+            <div className="admin-tabs" style={{ margin: 0 }}>
+              {['student', 'instructor', 'admin'].map(tab => (
+                <button
+                  key={tab}
+                  className={`admin-tab-btn ${activeTab === tab ? 'active' : ''}`}
+                  onClick={() => setActiveTab(tab)}
+                >
+                  {tab.charAt(0).toUpperCase() + tab.slice(1)}s
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="admin-table-actions">
             <button className="btn btn-outline btn-icon-only">
               <Filter size={18} />
+            </button>
+            <button className="btn btn-primary" onClick={handleCreate}>
+              <Plus size={18} /> <span>Add New User</span>
             </button>
           </div>
         </div>

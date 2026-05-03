@@ -55,19 +55,9 @@ const InstructorLectures = () => {
       animate={{ opacity: 1 }}
       style={{ padding: '2rem' }}
     >
-      <div className="page-header mb-8" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div>
-          <h1 className="page-title">Manage Lectures</h1>
-          <p className="page-subtitle">Create and organize your video lessons and meetings.</p>
-        </div>
-        <button className="btn btn-primary" onClick={() => navigate('/instructor/lectures/create')}>
-          <Plus size={18} /> <span>Create New Lecture</span>
-        </button>
-      </div>
-
-      <div className="card mb-6" style={{ padding: '1rem' }}>
-        <div style={{ display: 'flex', gap: '1rem' }}>
-          <div className="search-box-wrapper" style={{ flex: 1, position: 'relative' }}>
+      <div className="card mb-6" style={{ padding: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '1rem', flex: 1 }}>
+          <div className="search-box-wrapper" style={{ flex: 1, position: 'relative', maxWidth: '400px' }}>
             <Search size={18} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
             <input 
               type="text" 
@@ -75,13 +65,17 @@ const InstructorLectures = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="input-field"
-              style={{ paddingLeft: '2.5rem', width: '100%' }}
+              style={{ paddingLeft: '2.5rem', width: '100%', margin: 0 }}
             />
           </div>
           <button className="btn btn-outline">
             <Filter size={18} /> <span>Filter</span>
           </button>
         </div>
+        
+        <button className="btn btn-primary" onClick={() => navigate('/instructor/lectures/create')}>
+          <Plus size={18} /> <span>Create New Lecture</span>
+        </button>
       </div>
 
       <div className="lectures-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))', gap: '1.5rem' }}>

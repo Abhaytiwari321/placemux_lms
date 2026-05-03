@@ -31,12 +31,7 @@ const AdminDashboard = () => {
 
   return (
     <div className="admin-dashboard-container">
-      <div className="page-header mb-8">
-        <div>
-          <h1 className="page-title">Admin Dashboard</h1>
-          <p className="page-subtitle">Platform overview and system health metrics.</p>
-        </div>
-      </div>
+
 
       <div className="stats-grid grid-cards mb-8">
         {stats.map((stat, i) => (

@@ -85,49 +85,42 @@ const InstructorAssignments = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
     >
-      <div className="page-header mb-8">
-        <div className="header-info">
-          <h1 className="page-title">Assignments Management</h1>
-          <p className="page-subtitle">
-            Create, monitor, and manage your course assignments.
-          </p>
-        </div>
-        <div className="header-actions">
-          <button
-            className="btn btn-primary"
-            onClick={() => navigate("/instructor/assignments/create")}
-          >
-            <Plus size={18} /> Create Assignment
-          </button>
-        </div>
-      </div>
+      <div className="card filter-bar mb-6" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1rem' }}>
+        <div style={{ display: 'flex', gap: '1rem', flex: 1 }}>
+          <div className="search-box">
+            <Search size={18} className="search-icon" />
+            <input
+              type="text"
+              placeholder="Search assignments..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
 
-      <div className="card filter-bar mb-6">
-        <div className="search-box">
-          <Search size={18} className="search-icon" />
-          <input
-            type="text"
-            placeholder="Search assignments..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
-
-        <div className="filter-group">
-          <div className="filter-item">
-            <Filter size={16} />
-            <select
-              value={filterBatch}
-              onChange={(e) => setFilterBatch(e.target.value)}
-            >
-              {batches.map((b) => (
-                <option key={b} value={b}>
-                  {b}
-                </option>
-              ))}
-            </select>
+          <div className="filter-group">
+            <div className="filter-item">
+              <Filter size={16} />
+              <select
+                value={filterBatch}
+                onChange={(e) => setFilterBatch(e.target.value)}
+              >
+                {batches.map((b) => (
+                  <option key={b} value={b}>
+                    {b}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
+        
+        <button
+          className="btn btn-primary"
+          onClick={() => navigate("/instructor/assignments/create")}
+          style={{ whiteSpace: 'nowrap' }}
+        >
+          <Plus size={18} /> Create Assignment
+        </button>
       </div>
 
       {loading ? (

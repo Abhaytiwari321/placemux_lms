@@ -105,19 +105,20 @@ const InstructorStudents = () => {
 
   return (
     <div className="instructor-students-page">
-      <div className="page-header mb-6">
-        <div>
-          <h1 className="page-title">Students</h1>
-          <p className="page-subtitle">View and manage all student records across your batches.</p>
-        </div>
-        <button className="btn btn-primary" onClick={() => setShowModal(true)}>
-          <Plus size={18} /> Add New Student
-        </button>
-      </div>
-
       {/* Filter Bar */}
-      <div className="card filter-bar-card mb-6">
-        <div className="filter-group">
+      <div className="card filter-bar-card mb-6" style={{ marginTop: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="filter-group" style={{ display: 'flex', gap: '1rem', flex: 1 }}>
+          <div className="search-input-wrapper">
+            <Search size={18} className="search-icon" />
+            <input 
+              type="text" 
+              className="search-input-field" 
+              placeholder="Search students by name, code or email..." 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+          
           <select 
             className="filter-select"
             value={selectedBatch}
@@ -136,24 +137,14 @@ const InstructorStudents = () => {
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
           </select>
-
-          <div className="search-input-wrapper">
-            <Search size={18} className="search-icon" />
-            <input 
-              type="text" 
-              className="search-input-field" 
-              placeholder="Search students by name, code or email..." 
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
         </div>
+        
         <div style={{ display: 'flex', gap: '0.75rem' }}>
-          <button className="btn btn-outline filter-btn-right" onClick={() => alert("Advanced filtering options coming soon.")}>
-            <Filter size={18} /> Filters
-          </button>
           <button className="btn btn-outline filter-btn-right" onClick={() => alert("Exporting data...")}>
             <Download size={18} /> Export <ChevronDown size={14} style={{ marginLeft: '4px' }} />
+          </button>
+          <button className="btn btn-primary" onClick={() => setShowModal(true)}>
+            <Plus size={18} /> Add New Student
           </button>
         </div>
       </div>

@@ -70,11 +70,7 @@ const StudentDashboard = () => {
       transition={{ duration: 0.4 }}
     >
       {/* Welcome Section */}
-      <div className="page-header mb-8 flex-col sm:flex-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <div>
-          <h1 className="page-title">Welcome back, {user?.name.split(' ')[0]}!</h1>
-          <p className="page-subtitle">You have {assignmentsEndingThisMonth.length} upcoming deadlines this month. Keep it up!</p>
-        </div>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-start', marginBottom: '2rem' }}>
 
         {/* Progress Tracker Widget */}
         <div className="card" style={{ padding: '1rem', minWidth: '280px', marginTop: '1rem' }}>

@@ -202,13 +202,10 @@ const CreateLecture = () => {
       animate={{ opacity: 1, y: 0 }}
       style={{ padding: '2rem', maxWidth: '1000px', margin: '0 auto' }}
     >
-      <div className="page-header mb-8" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div>
-          <button className="btn-back" onClick={() => navigate('/instructor/lectures')} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginBottom: '12px' }}>
-            <ArrowLeft size={18} /> Back to Lectures
-          </button>
-          <h1 className="page-title">{isEdit ? 'Edit Lecture' : 'Create New Lecture'}</h1>
-        </div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+        <button className="btn-back" onClick={() => navigate('/instructor/lectures')} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+          <ArrowLeft size={18} /> Back to Lectures
+        </button>
         <div style={{ display: 'flex', gap: '1rem' }}>
           <button className="btn btn-outline" onClick={() => navigate('/instructor/lectures')}>Cancel</button>
           <button className="btn btn-primary" onClick={handleSubmit} disabled={saving}>

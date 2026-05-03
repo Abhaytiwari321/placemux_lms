@@ -7,9 +7,7 @@ const StudentProfile = () => {
 
   return (
     <div className="profile-container">
-      <div className="page-header">
-        <h1 className="page-title">My Profile</h1>
-      </div>
+
 
       <div className="profile-grid">
         <div className="profile-card card">

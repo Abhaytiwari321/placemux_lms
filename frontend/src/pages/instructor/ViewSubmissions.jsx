@@ -105,16 +105,10 @@ const ViewSubmissions = () => {
         transition={{ duration: 0.4 }}
         style={{ padding: '2rem' }}
       >
-        <div className="page-header mb-8">
-          <div className="header-info">
-            <button className="btn-back" onClick={() => navigate('/instructor/assignments')} style={{ background: 'none', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', color: 'var(--text-muted)', marginBottom: '16px' }}>
-              <ArrowLeft size={18} /> Back to Assignments
-            </button>
-            <h1 className="page-title">Submissions: {assignment?.title || 'Loading...'}</h1>
-            <p className="page-subtitle">
-              Review work submitted by students for this assignment.
-            </p>
-          </div>
+        <div style={{ marginBottom: '16px' }}>
+          <button className="btn-back" onClick={() => navigate('/instructor/assignments')} style={{ background: 'none', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', color: 'var(--text-muted)' }}>
+            <ArrowLeft size={18} /> Back to Assignments
+          </button>
         </div>
 
         {submissions.length === 0 ? (

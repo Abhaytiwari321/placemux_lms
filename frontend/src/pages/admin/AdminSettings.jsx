@@ -42,11 +42,7 @@ const AdminSettings = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
     >
-      <div className="page-header mb-6">
-        <div>
-          <h1 className="page-title">Platform Settings</h1>
-          <p className="page-subtitle">Configure global platform behavior and security policies.</p>
-        </div>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '1.5rem' }}>
         <button 
           className="btn btn-primary" 
           onClick={handleSave}
