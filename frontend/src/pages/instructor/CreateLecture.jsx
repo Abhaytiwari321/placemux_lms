@@ -139,11 +139,8 @@ const CreateLecture = () => {
     if (!formData.description || formData.description === '<p><br></p>') return toast.error("Description is required");
     
     if (formData.type === 'video') {
-      if (formData.videoFileType === 'upload' && !videoFile && !formData.videoUrl) {
+      if (!videoFile && !formData.videoUrl && !isEdit) {
         return toast.error("Please upload a video file");
-      }
-      if (formData.videoFileType === 'url' && !formData.videoUrl) {
-        return toast.error("Please provide a video URL");
       }
     } else if (!formData.videoUrl) {
       return toast.error(`${formData.type === 'meeting' ? 'Meeting' : 'External'} link is required`);
@@ -156,7 +153,7 @@ const CreateLecture = () => {
       let finalVideoUrl = formData.videoUrl;
 
       // Handle Video File Upload
-      if (formData.type === 'video' && formData.videoFileType === 'upload' && videoFile) {
+      if (formData.type === 'video' && videoFile) {
         console.log("Uploading video file...", videoFile.name);
         const result = await handleFileUpload(videoFile, 'video');
         finalVideoUrl = result.url;
@@ -336,31 +333,20 @@ const CreateLecture = () => {
               </div>
             </div>
 
-            {formData.type === 'video' && (
-              <div className="video-type-selection mb-4" style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
-                <label style={{ fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
-                  <input type="radio" checked={formData.videoFileType === 'url'} onChange={() => setFormData(prev => ({...prev, videoFileType: 'url'}))} /> External URL
-                </label>
-                <label style={{ fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
-                  <input type="radio" checked={formData.videoFileType === 'upload'} onChange={() => setFormData(prev => ({...prev, videoFileType: 'upload'}))} /> Upload File
-                </label>
-              </div>
-            )}
-
-            {formData.type === 'video' && formData.videoFileType === 'upload' ? (
-              <div className="file-upload-zone" style={{ border: '2px dashed var(--primary-50)', padding: '1rem', textAlign: 'center', borderRadius: '10px' }}>
+            {formData.type === 'video' ? (
+              <div className="file-upload-zone" style={{ border: '2px dashed var(--primary-50)', padding: '1rem', textAlign: 'center', borderRadius: '10px', marginTop: '1rem' }}>
                 <UploadCloud size={24} color="var(--primary)" />
-                <p style={{ fontSize: '12px', margin: '8px 0' }}>{videoFile ? videoFile.name : 'Select Video File'}</p>
+                <p style={{ fontSize: '12px', margin: '8px 0' }}>{videoFile ? videoFile.name : 'Select Video File (MP4)'}</p>
                 <input type="file" accept="video/*" style={{ fontSize: '12px' }} onChange={(e) => setVideoFile(e.target.files[0])} />
               </div>
             ) : (
-              <div className="input-group">
-                <label className="input-label">{formData.type === 'video' ? 'Video URL' : formData.type === 'meeting' ? 'Meeting Link' : 'External Link'}</label>
+              <div className="input-group" style={{ marginTop: '1rem' }}>
+                <label className="input-label">{formData.type === 'meeting' ? 'Meeting Link' : 'External Link'}</label>
                 <input 
                   type="url" 
                   name="videoUrl"
                   className="input-field" 
-                  placeholder={formData.type === 'video' ? 'https://youtube.com/...' : 'https://zoom.us/j/...'} 
+                  placeholder={formData.type === 'meeting' ? 'https://zoom.us/j/...' : 'https://example.com/...'} 
                   value={formData.videoUrl} 
                   onChange={handleInputChange} 
                 />

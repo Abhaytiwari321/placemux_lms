@@ -3,7 +3,8 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { 
   ArrowLeft, PlayCircle, FileText, Download, 
-  ExternalLink, Calendar, User, Clock, AlertCircle 
+  ExternalLink, Calendar, User, Clock, AlertCircle,
+  Video, Link as LinkIcon
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
@@ -60,6 +61,14 @@ const StudentLectureView = () => {
 
   if (!lecture) return <div>Lecture not found</div>;
 
+  const isVideoUrl = lecture?.videoUrl && (
+    lecture.videoUrl.match(/\.(mp4|webm|ogg|mov)$/i)
+  );
+
+  const shouldShowVideoPlayer = (lecture.type === 'video' && lecture.videoUrl) || (lecture.type === 'link' && isVideoUrl);
+  const shouldShowLinkButton = (lecture.type === 'link' && !isVideoUrl);
+  const shouldShowMeetingButton = (lecture.type === 'meeting' && lecture.videoUrl);
+
   return (
     <motion.div 
       className="student-lecture-view"
@@ -85,28 +94,16 @@ const StudentLectureView = () => {
 
       <div style={{ display: 'grid', gridTemplateColumns: '3fr 1fr', gap: '2.5rem' }}>
         <div className="lecture-main">
-          {/* Video Player Section */}
-          {(lecture.type === 'video' || (lecture.type === 'meeting' && lecture.videoUrl)) && (
+          {shouldShowVideoPlayer && (
             <div className="video-container card" style={{ padding: '0', overflow: 'hidden', borderRadius: '16px', backgroundColor: '#000', aspectRatio: '16/9', marginBottom: '2rem', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
-              {lecture.videoUrl.includes('youtube.com') || lecture.videoUrl.includes('youtu.be') ? (
-                <iframe 
-                  width="100%" 
-                  height="100%" 
-                  src={`https://www.youtube.com/embed/${lecture.videoUrl.split('v=')[1] || lecture.videoUrl.split('/').pop()}`} 
-                  frameBorder="0" 
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                  allowFullScreen
-                ></iframe>
-              ) : (
-                <video controls style={{ width: '100%', height: '100%' }}>
-                  <source src={lecture.videoUrl} type="video/mp4" />
-                  Your browser does not support the video tag.
-                </video>
-              )}
+              <video controls style={{ width: '100%', height: '100%' }}>
+                <source src={lecture.videoUrl} type="video/mp4" />
+                Your browser does not support the video tag.
+              </video>
             </div>
           )}
 
-          {lecture.type === 'link' && (
+          {shouldShowLinkButton && (
             <div className="card" style={{ padding: '3rem', textAlign: 'center', marginBottom: '2rem' }}>
               <LinkIcon size={48} color="var(--primary)" style={{ marginBottom: '1rem' }} />
               <h2>External Learning Resource</h2>
@@ -117,7 +114,7 @@ const StudentLectureView = () => {
             </div>
           )}
 
-          {lecture.type === 'meeting' && !lecture.videoUrl && (
+          {shouldShowMeetingButton && (
             <div className="card" style={{ padding: '3rem', textAlign: 'center', marginBottom: '2rem' }}>
               <Video size={48} color="var(--success)" style={{ marginBottom: '1rem' }} />
               <h2>Join Live Session</h2>

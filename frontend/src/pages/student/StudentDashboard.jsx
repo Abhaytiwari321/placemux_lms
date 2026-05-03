@@ -69,29 +69,6 @@ const StudentDashboard = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
     >
-      {/* Welcome Section */}
-      <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-start', marginBottom: '2rem' }}>
-
-        {/* Progress Tracker Widget */}
-        <div className="card" style={{ padding: '1rem', minWidth: '280px', marginTop: '1rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', alignItems: 'center' }}>
-            <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-main)' }}>Course Completion</span>
-            <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--primary)' }}>75%</span>
-          </div>
-          <div style={{ height: '8px', width: '100%', backgroundColor: 'var(--bg-hover)', borderRadius: '4px', overflow: 'hidden' }}>
-            <motion.div
-              style={{ height: '100%', backgroundColor: 'var(--primary)', borderRadius: '4px' }}
-              initial={{ width: 0 }}
-              animate={{ width: '75%' }}
-              transition={{ duration: 1, delay: 0.2 }}
-            ></motion.div>
-          </div>
-          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '0.5rem', display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <TrendingUp size={14} className="text-success" /> 5% ahead of schedule
-          </p>
-        </div>
-      </div>
-
       <div className="dashboard-grid">
         {/* Main Feed Column */}
         <motion.div
