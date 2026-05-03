@@ -7,7 +7,7 @@ import {
   Users,
   LogOut,
   Settings,
-  Bell,
+
   Search,
   ChevronDown,
   FileText,
@@ -64,9 +64,9 @@ const DashboardLayout = ({ role }) => {
       <header className="top-navbar">
         <div className="top-navbar-container">
           <div className="top-navbar-left">
-            <div className="logo">
-              <div className="logo-mark"></div>
-              <h2>Placemux</h2>
+            <div className="logo" onClick={() => navigate(`/${role}`)} style={{ cursor: 'pointer' }}>
+              <img src="/logo.jpeg" alt="Placemux" style={{ height: '60px' }} />
+              <h2> </h2>
             </div>
           </div>
 
@@ -85,10 +85,7 @@ const DashboardLayout = ({ role }) => {
           </nav>
 
           <div className="top-navbar-right">
-            <button className="icon-btn notification-btn" onClick={() => alert("No new notifications")}>
-              <Bell size={20} />
-              <span className="notification-dot">3</span>
-            </button>
+
 
             <div className="user-dropdown-container" ref={dropdownRef}>
               <div

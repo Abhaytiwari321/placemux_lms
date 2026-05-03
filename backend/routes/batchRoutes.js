@@ -1,30 +1,11 @@
 const express = require('express');
 const router = express.Router();
-const Batch = require('../models/Batch');
+const batchController = require('../controllers/batchController');
 
 // Get all batches
-router.get('/', async (req, res) => {
-  try {
-    const batches = await Batch.find().sort({ name: 1 });
-    res.json(batches);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-});
+router.get('/', batchController.getAllBatches);
 
 // Create a batch (Admin)
-router.post('/', async (req, res) => {
-  const batch = new Batch({
-    name: req.body.name,
-    description: req.body.description
-  });
-
-  try {
-    const newBatch = await batch.save();
-    res.status(201).json(newBatch);
-  } catch (err) {
-    res.status(400).json({ message: err.message });
-  }
-});
+router.post('/', batchController.createBatch);
 
 module.exports = router;

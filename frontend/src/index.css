@@ -10,17 +10,18 @@
   --primary-light: rgba(79, 70, 229, 0.1);
   --primary-50: #eef2ff;
 
-  /* Backgrounds - Premium Light Mode */
+  /* Backgrounds - Premium Gradient Mode */
   --bg-main: #f8fafc;
   --bg-card: #ffffff;
   --bg-hover: #f1f5f9;
+  --bg-gradient: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
 
   /* Text */
   --text-main: #0f172a;
   --text-secondary: #64748b;
   --text-muted: #94a3b8;
 
-  /* Borders & Dividers - Subtle */
+  /* Borders & Dividers - Professional */
   --border-color: #e2e8f0;
   --border-light: #f8fafc;
 
@@ -62,7 +63,8 @@
 }
 
 body {
-  background-color: var(--bg-main);
+  background: var(--bg-gradient);
+  background-attachment: fixed;
   color: var(--text-main);
   font-family:
     "Inter",

@@ -35,8 +35,8 @@ const Login = () => {
       <div className="login-card card">
         <div className="login-header">
           <div className="logo">
-            <div className="logo-mark"></div>
-            <h2>Placemux</h2>
+            <img src="/logo.jpeg" alt="Placemux" style={{ height: '48px', marginBottom: '0.5rem' }} />
+            <h2 style={{ fontSize: '24px' }}>Placemux</h2>
           </div>
           <p className="page-subtitle">Sign in to your account</p>
         </div>
