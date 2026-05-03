@@ -1,7 +1,7 @@
-import { API_URL } from '../../config';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { apiFetch } from '../../utils/api';
 import { 
   Video, FileText, ExternalLink, Bug, LayoutGrid
 } from 'lucide-react';
@@ -16,8 +16,8 @@ const InstructorDashboard = () => {
   const [batches, setBatches] = useState([]);
 
   useEffect(() => {
-    // Fetch batches
-    fetch(`${API_URL}/batches`)
+    // Fetch batches with authentication
+    apiFetch('/batches')
       .then(res => res.json())
       .then(data => setBatches(data))
       .catch(err => console.error(err));

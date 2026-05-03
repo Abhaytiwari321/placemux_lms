@@ -1,4 +1,3 @@
-import { API_URL } from '../../config';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { 
@@ -8,6 +7,7 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
+import { apiFetch } from '../../utils/api';
 
 const StudentLectureView = () => {
   const { id } = useParams();
@@ -19,7 +19,7 @@ const StudentLectureView = () => {
   useEffect(() => {
     const fetchLecture = async () => {
       try {
-        const res = await fetch(`${API_URL}/lectures/${id}`);
+        const res = await apiFetch(`/lectures/${id}`);
         const data = await res.json();
         
         const openDate = new Date(data.openDate);

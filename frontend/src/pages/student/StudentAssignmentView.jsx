@@ -1,4 +1,3 @@
-import { API_URL } from '../../config';
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -8,6 +7,7 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
+import { apiFetch } from '../../utils/api';
 import '../instructor/CreateAssignment.css';
 
 const getDownloadUrl = (url) => {
@@ -36,7 +36,7 @@ const StudentAssignmentView = () => {
     const fetchAssignment = async () => {
       try {
         if (!assignment) {
-          const res = await fetch(`${API_URL}/assignments/${id}`);
+          const res = await apiFetch(`/assignments/${id}`);
           if (!res.ok) throw new Error('Assignment not found');
           const data = await res.json();
           setAssignment(data);
@@ -55,7 +55,7 @@ const StudentAssignmentView = () => {
         return;
       }
       try {
-        const res = await fetch(`${API_URL}/submissions/student/${id}/${user._id || 'mock-student'}`);
+        const res = await apiFetch(`/submissions/student/${id}/${user._id}`);
         if (res.ok) {
           const data = await res.json();
           if (data) {
@@ -151,7 +151,7 @@ const StudentAssignmentView = () => {
     formDataUpload.append("file", file);
 
     try {
-      const res = await fetch(`${API_URL}/upload/assignment`, {
+      const res = await apiFetch('/upload/assignment', {
         method: "POST",
         body: formDataUpload,
       });
@@ -193,14 +193,13 @@ const StudentAssignmentView = () => {
     setSubmitting(true);
 
     try {
-      const res = await fetch(`${API_URL}/submissions`, {
+      const res = await apiFetch('/submissions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           assignmentId: id,
-          studentId: user?._id || 'mock-student',
-          studentName: user?.name || 'Mock Student',
-          studentEmail: user?.email || 'mock@student.com',
+          studentId: user?._id,
+          studentName: user?.name,
+          studentEmail: user?.email,
           answers,
           attachmentUrl
         })

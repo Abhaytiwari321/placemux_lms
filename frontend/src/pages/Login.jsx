@@ -5,8 +5,8 @@ import './Login.css';
 
 const Login = () => {
   const { login, user } = useAuth();
-  const [email, setEmail] = useState('student@placemux.com');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
   if (user) {
@@ -21,13 +21,6 @@ const Login = () => {
     } catch (err) {
       setError(err.message);
     }
-  };
-
-  const setDemoCredentials = (role) => {
-    setPassword('password123');
-    if (role === 'admin') setEmail('admin@placemux.com');
-    if (role === 'instructor') setEmail('instructor@placemux.com');
-    if (role === 'student') setEmail('student@placemux.com');
   };
 
   return (
@@ -70,15 +63,6 @@ const Login = () => {
             Sign In
           </button>
         </form>
-
-        <div className="demo-credentials">
-          <p>Demo Accounts:</p>
-          <div className="demo-buttons">
-            <button type="button" className="badge badge-primary" onClick={() => setDemoCredentials('admin')}>Admin</button>
-            <button type="button" className="badge badge-success" onClick={() => setDemoCredentials('instructor')}>Instructor</button>
-            <button type="button" className="badge badge-warning" onClick={() => setDemoCredentials('student')}>Student</button>
-          </div>
-        </div>
       </div>
     </div>
   );

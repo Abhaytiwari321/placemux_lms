@@ -1,26 +1,17 @@
 const express = require('express');
 const router = express.Router();
 const userController = require('../controllers/userController');
+const auth = require('../middleware/auth');
 
-// Create User (Admin)
-router.post('/', userController.createUser);
-
-// Update User (Admin)
-router.put('/:id', userController.updateUser);
-
-// Get a single user (Admin)
-router.get('/:id', userController.getUserById);
-
-// Get all users (Admin/Filtered)
-router.get('/', userController.getAllUsers);
-
-// Mock Login logic
+// Public Routes
 router.post('/login', userController.loginUser);
 
-// Toggle User Status (Admin)
-router.put('/:id/toggle-status', userController.toggleUserStatus);
-
-// Delete User (Admin)
-router.delete('/:id', userController.deleteUser);
+// Protected Routes (Admin/Self)
+router.post('/', auth, userController.createUser);
+router.put('/:id', auth, userController.updateUser);
+router.get('/:id', auth, userController.getUserById);
+router.get('/', auth, userController.getAllUsers);
+router.put('/:id/toggle-status', auth, userController.toggleUserStatus);
+router.delete('/:id', auth, userController.deleteUser);
 
 module.exports = router;

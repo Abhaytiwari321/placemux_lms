@@ -56,20 +56,4 @@
   font-size: 1rem;
 }
 
-.demo-credentials {
-  text-align: center;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--border-color);
-}
 
-.demo-credentials p {
-  font-size: 0.875rem;
-  color: var(--text-muted);
-  margin-bottom: 0.75rem;
-}
-
-.demo-buttons {
-  display: flex;
-  justify-content: center;
-  gap: 0.5rem;
-}

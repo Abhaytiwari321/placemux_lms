@@ -1,5 +1,6 @@
 const User = require('../models/User');
 const Sequence = require('../models/Sequence');
+const jwt = require('jsonwebtoken');
 
 // Helper to get next code
 async function getNextCode(prefix) {
@@ -44,16 +45,18 @@ const updateUser = async (req, res) => {
   try {
     const { name, password, permissions, isActive, dateOfBirth, phone, address } = req.body;
     
-    const updateData = { name, permissions, isActive, dateOfBirth, phone, address };
-    if (password) updateData.password = password;
-
-    const user = await User.findByIdAndUpdate(
-      req.params.id,
-      updateData,
-      { new: true }
-    );
-    
+    const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ message: 'User not found' });
+
+    if (name) user.name = name;
+    if (password) user.password = password;
+    if (permissions) user.permissions = permissions;
+    if (isActive !== undefined) user.isActive = isActive;
+    if (dateOfBirth) user.dateOfBirth = dateOfBirth;
+    if (phone) user.phone = phone;
+    if (address) user.address = address;
+
+    await user.save();
     res.json(user);
   } catch (err) {
     res.status(400).json({ message: err.message });
@@ -85,11 +88,42 @@ const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
     const user = await User.findOne({ email });
-    if (!user) return res.status(404).json({ message: 'User not found' });
-    if (user.password !== password) return res.status(401).json({ message: 'Invalid credentials' });
-    if (!user.isActive) return res.status(403).json({ message: 'Account is deactivated' });
     
-    res.json(user);
+    if (!user) {
+      return res.status(401).json({ message: 'Invalid credentials' });
+    }
+
+    const isMatch = await user.comparePassword(password);
+    if (!isMatch) {
+      return res.status(401).json({ message: 'Invalid credentials' });
+    }
+
+    if (!user.isActive) {
+      return res.status(403).json({ message: 'Account is deactivated' });
+    }
+
+    // Create Token
+    const payload = {
+      id: user._id,
+      role: user.role,
+      name: user.name,
+      email: user.email
+    };
+
+    const token = jwt.sign(
+      payload,
+      process.env.JWT_SECRET || 'your_jwt_secret',
+      { expiresIn: '24h' }
+    );
+
+    // Don't send password back
+    const userObj = user.toObject();
+    delete userObj.password;
+
+    res.json({
+      token,
+      user: userObj
+    });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

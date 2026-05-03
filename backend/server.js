@@ -7,7 +7,11 @@ require("dotenv").config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors());
+const corsOptions = {
+  origin: process.env.FRONTEND_URL || '*',
+  optionsSuccessStatus: 200
+};
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -32,6 +36,9 @@ app.get("/api/health", (req, res) => {
   res.json({ status: "ok", message: "LMS Backend is running" });
 });
 
+// Import middleware
+const auth = require("./middleware/auth");
+
 // Import routes
 const assignmentRoutes = require("./routes/assignmentRoutes");
 const userRoutes = require("./routes/userRoutes");
@@ -41,13 +48,16 @@ const submissionRoutes = require("./routes/submissionRoutes");
 const uploadRoutes = require("./routes/uploadRoutes");
 const batchRoutes = require("./routes/batchRoutes");
 
-app.use("/api/assignments", assignmentRoutes);
-app.use("/api/users", userRoutes);
-app.use("/api/lectures", lectureRoutes);
-app.use("/api/resources", resourceRoutes);
-app.use("/api/submissions", submissionRoutes);
-app.use("/api/upload", uploadRoutes);
-app.use("/api/batches", batchRoutes);
+// Public Routes
+app.use("/api/users", userRoutes); // login is inside here, we'll handle it in the router
+
+// Protected Routes
+app.use("/api/assignments", auth, assignmentRoutes);
+app.use("/api/lectures", auth, lectureRoutes);
+app.use("/api/resources", auth, resourceRoutes);
+app.use("/api/submissions", auth, submissionRoutes);
+app.use("/api/upload", auth, uploadRoutes);
+app.use("/api/batches", auth, batchRoutes);
 
 // Error handling middleware for multer
 app.use((err, req, res, next) => {

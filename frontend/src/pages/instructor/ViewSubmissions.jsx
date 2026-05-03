@@ -1,9 +1,12 @@
-import { API_URL } from '../../config';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ExternalLink, FileText, CheckCircle, Clock, Save, Star } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { 
+  FileText, CheckCircle, Clock, ArrowLeft, 
+  ExternalLink, Save
+} from 'lucide-react';
 import { motion } from 'framer-motion';
+import toast from 'react-hot-toast';
+import { apiFetch } from '../../utils/api';
 import ErrorBoundary from '../../components/ErrorBoundary';
 
 const getDownloadUrl = (url) => {
@@ -28,13 +31,13 @@ const ViewSubmissions = () => {
   const fetchData = async () => {
     try {
       // Fetch assignment details
-      const assignRes = await fetch(`${API_URL}/assignments/${id}`);
+      const assignRes = await apiFetch(`/assignments/${id}`);
       if (assignRes.ok) {
         setAssignment(await assignRes.json());
       }
 
       // Fetch submissions
-      const subRes = await fetch(`${API_URL}/submissions/assignment/${id}`);
+      const subRes = await apiFetch(`/submissions/assignment/${id}`);
       if (subRes.ok) {
         setSubmissions(await subRes.json());
       }
@@ -64,9 +67,8 @@ const ViewSubmissions = () => {
 
     setSavingGrade(submissionId);
     try {
-      const res = await fetch(`${API_URL}/submissions/${submissionId}/grade`, {
+      const res = await apiFetch(`/submissions/${submissionId}/grade`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
           grade: data.grade, 
           feedback: data.feedback || '' 

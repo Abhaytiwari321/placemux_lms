@@ -1,4 +1,3 @@
-import { API_URL } from '../../config';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
@@ -7,18 +6,23 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { motion } from 'framer-motion';
+import { apiFetch } from '../../utils/api';
 import './StudentAssignments.css';
 
 const StudentAssignments = () => {
   const { user } = useAuth();
   const [submissions, setSubmissions] = useState([]);
+  const [assignments, setAssignments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState('all');
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         const [assignmentsRes, submissionsRes] = await Promise.all([
-          fetch(`${API_URL}/assignments`),
-          fetch(`${API_URL}/submissions/student/${user?._id || 'mock-student'}`)
+          apiFetch('/assignments'),
+          apiFetch(`/submissions/student/${user?._id}`)
         ]);
         
         const assignmentsData = await assignmentsRes.json();

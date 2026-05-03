@@ -1,9 +1,9 @@
-import { API_URL } from '../../config';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Calendar as CalendarIcon, Bell, ChevronRight, ChevronLeft, ArrowRight, TrendingUp, ExternalLink, Bug, MessageSquare, HelpCircle, Link as LinkIcon } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
+import { apiFetch } from '../../utils/api';
 import './StudentDashboard.css';
 
 const StudentDashboard = () => {
@@ -13,7 +13,7 @@ const StudentDashboard = () => {
   const [dbAssignments, setDbAssignments] = useState([]);
 
   useEffect(() => {
-    fetch(`${API_URL}/assignments`)
+    apiFetch('/assignments')
       .then(res => res.json())
       .then(data => setDbAssignments(data))
       .catch(err => console.error("Error fetching assignments:", err));

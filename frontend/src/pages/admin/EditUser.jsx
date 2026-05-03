@@ -1,9 +1,9 @@
-import { API_URL } from '../../config';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Save, Trash2, Shield, User, Mail, Hash, Layers } from 'lucide-react';
+import { ArrowLeft, Save, Trash2, Shield, Mail, Hash, Layers } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { motion } from 'framer-motion';
+import { apiFetch } from '../../utils/api';
 
 const EditUser = () => {
   const { id } = useParams();
@@ -29,7 +29,7 @@ const EditUser = () => {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const res = await fetch(`${API_URL}/users/${id}`);
+        const res = await apiFetch(`/users/${id}`);
         if (res.ok) {
           const data = await res.json();
           setUserData(data);
@@ -84,9 +84,8 @@ const EditUser = () => {
     e.preventDefault();
     setSaving(true);
     try {
-      const res = await fetch(`${API_URL}/users/${id}`, {
+      const res = await apiFetch(`/users/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData)
       });
       if (res.ok) {
@@ -106,7 +105,7 @@ const EditUser = () => {
   const handleDelete = async () => {
     if (!window.confirm("Are you sure you want to delete this user? This cannot be undone.")) return;
     try {
-      const res = await fetch(`${API_URL}/users/${id}`, { method: 'DELETE' });
+      const res = await apiFetch(`/users/${id}`, { method: 'DELETE' });
       if (res.ok) {
         toast.success("User deleted successfully");
         navigate('/admin/users');

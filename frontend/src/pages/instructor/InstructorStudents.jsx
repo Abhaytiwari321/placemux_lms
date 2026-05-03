@@ -1,4 +1,3 @@
-import { API_URL } from '../../config';
 import { useState, useEffect } from 'react';
 import { 
   Search, Filter, ChevronLeft, ChevronRight, Plus, Users, 
@@ -6,6 +5,7 @@ import {
   ChevronsLeft, ChevronsRight, Info, Download, ChevronDown, X
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { apiFetch } from '../../utils/api';
 import './InstructorStudents.css';
 
 const InstructorStudents = () => {
@@ -24,7 +24,7 @@ const InstructorStudents = () => {
 
   const fetchStudents = async () => {
     try {
-      const res = await fetch(`${API_URL}/users?role=student`);
+      const res = await apiFetch('/users?role=student');
       const data = await res.json();
       setStudents(data);
       setLoading(false);
@@ -36,7 +36,7 @@ const InstructorStudents = () => {
 
   const fetchBatches = async () => {
     try {
-      const res = await fetch(`${API_URL}/batches`);
+      const res = await apiFetch('/batches');
       const data = await res.json();
       setBatches(data.map(b => b.name));
     } catch (err) {
@@ -55,9 +55,8 @@ const InstructorStudents = () => {
     const data = Object.fromEntries(formData.entries());
     
     try {
-      const res = await fetch(`${API_URL}/users`, {
+      const res = await apiFetch('/users', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...data, role: 'student' })
       });
 

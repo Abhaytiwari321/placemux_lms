@@ -1,6 +1,6 @@
-import { API_URL } from '../../config';
 import { useState, useEffect } from 'react';
 import { Users, Shield, BookOpen, Activity, ArrowUpRight } from 'lucide-react';
+import { apiFetch } from '../../utils/api';
 // Reuse InstructorDashboard styles for stats
 import '../instructor/InstructorDashboard.css';
 
@@ -8,12 +8,11 @@ const AdminDashboard = () => {
   const [usersList, setUsersList] = useState([]);
   
   useEffect(() => {
-    fetch(`${API_URL}/users`)
+    apiFetch('/users')
       .then(res => res.json())
       .then(data => setUsersList(data))
       .catch(err => {
         console.error(err);
-        setUsersList(mockUsers); // fallback
       });
   }, []);
 
@@ -23,10 +22,10 @@ const AdminDashboard = () => {
   const activeUsers = usersList.filter(u => u.isActive).length;
 
   const stats = [
-    { title: 'Total Students', value: students, icon: <Users size={24} />, color: 'var(--primary)', trend: '+12%', type: 'up' },
-    { title: 'Total Instructors', value: instructors, icon: <BookOpen size={24} />, color: 'var(--warning)', trend: '+2%', type: 'up' },
-    { title: 'Active Accounts', value: activeUsers, icon: <Activity size={24} />, color: 'var(--success)', trend: '+8%', type: 'up' },
-    { title: 'Admins', value: admins, icon: <Shield size={24} />, color: 'var(--danger)', trend: '0%', type: 'neutral' },
+    { title: 'Total Students', value: students, icon: <Users size={24} />, color: 'var(--primary)' },
+    { title: 'Total Instructors', value: instructors, icon: <BookOpen size={24} />, color: 'var(--warning)' },
+    { title: 'Active Accounts', value: activeUsers, icon: <Activity size={24} />, color: 'var(--success)' },
+    { title: 'Admins', value: admins, icon: <Shield size={24} />, color: 'var(--danger)' },
   ];
 
   return (
@@ -44,10 +43,6 @@ const AdminDashboard = () => {
             </div>
             <div className="stat-value-area">
               <div className="stat-value">{stat.value}</div>
-              <div className={`stat-trend trend-${stat.type}`}>
-                {stat.type === 'up' && <ArrowUpRight size={16} />}
-                <span>{stat.trend}</span>
-              </div>
             </div>
           </div>
         ))}

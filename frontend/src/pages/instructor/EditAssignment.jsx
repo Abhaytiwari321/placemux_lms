@@ -1,4 +1,3 @@
-import { API_URL } from '../../config';
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -9,6 +8,7 @@ import "primeicons/primeicons.css";
 import { ArrowLeft, Plus, Trash2, Upload, X } from "lucide-react";
 import { motion } from "framer-motion";
 import ErrorBoundary from "../../components/ErrorBoundary";
+import { apiFetch } from "../../utils/api";
 import "./CreateAssignment.css";
 
 const formatDateForInput = (dateString) => {
@@ -71,7 +71,7 @@ const EditAssignment = () => {
 
   const fetchBatches = async () => {
     try {
-      const res = await fetch(`${API_URL}/batches`);
+      const res = await apiFetch('/batches');
       const data = await res.json();
       setBatches(data);
     } catch (err) {
@@ -82,7 +82,7 @@ const EditAssignment = () => {
 
   const fetchAssignment = async () => {
     try {
-      const res = await fetch(`${API_URL}/assignments/${id}`);
+      const res = await apiFetch(`/assignments/${id}`);
       if (!res.ok) throw new Error("Failed to fetch assignment");
       const data = await res.json();
       
@@ -169,7 +169,7 @@ const EditAssignment = () => {
     formDataUpload.append("file", file);
 
     try {
-      const res = await fetch(`${API_URL}/upload/assignment`, {
+      const res = await apiFetch('/upload/assignment', {
         method: "POST",
         body: formDataUpload,
       });
@@ -241,9 +241,8 @@ const EditAssignment = () => {
     const loadingToast = toast.loading("Updating assignment...");
 
     try {
-      const res = await fetch(`${API_URL}/assignments/${id}`, {
+      const res = await apiFetch(`/assignments/${id}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
 

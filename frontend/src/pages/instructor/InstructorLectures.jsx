@@ -1,4 +1,3 @@
-import { API_URL } from '../../config';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
@@ -7,6 +6,8 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
+import { apiFetch } from '../../utils/api';
+import './InstructorLectures.css';
 
 const InstructorLectures = () => {
   const navigate = useNavigate();
@@ -16,7 +17,7 @@ const InstructorLectures = () => {
 
   const fetchLectures = async () => {
     try {
-      const res = await fetch(`${API_URL}/lectures`);
+      const res = await apiFetch('/lectures');
       const data = await res.json();
       setLectures(data);
     } catch (err) {
@@ -33,7 +34,7 @@ const InstructorLectures = () => {
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this lecture?")) return;
     try {
-      const res = await fetch(`${API_URL}/lectures/${id}`, { method: 'DELETE' });
+      const res = await apiFetch(`/lectures/${id}`, { method: 'DELETE' });
       if (res.ok) {
         toast.success("Lecture deleted");
         fetchLectures();
@@ -43,10 +44,12 @@ const InstructorLectures = () => {
     }
   };
 
-  const filteredLectures = lectures.filter(l => 
-    l.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    l.batch.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredLectures = lectures.filter(l => {
+    const titleMatch = l.title?.toLowerCase().includes(searchQuery.toLowerCase());
+    const batchMatch = (l.batch?.toLowerCase().includes(searchQuery.toLowerCase())) || 
+                       (l.batches?.some(b => b.toLowerCase().includes(searchQuery.toLowerCase())));
+    return titleMatch || batchMatch;
+  });
 
   return (
     <motion.div 

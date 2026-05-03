@@ -1,8 +1,8 @@
-import { API_URL } from '../../config';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, PlayCircle, FileText, Link as LinkIcon, Filter, ArrowRight, Video, Star } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { apiFetch } from '../../utils/api';
 import './StudentLearn.css';
 
 const StudentLearn = () => {
@@ -19,10 +19,10 @@ const StudentLearn = () => {
     const fetchData = async () => {
       try {
         const [assignRes, lectRes, resRes, subRes] = await Promise.all([
-          fetch(`${API_URL}/assignments`),
-          fetch(`${API_URL}/lectures`),
-          fetch(`${API_URL}/resources`),
-          fetch(`${API_URL}/submissions/student/${user?._id || 'mock-student'}`)
+          apiFetch('/assignments'),
+          apiFetch('/lectures'),
+          apiFetch('/resources'),
+          apiFetch(`/submissions/student/${user?._id}`)
         ]);
 
         setDbAssignments(await assignRes.json());
@@ -64,7 +64,7 @@ const StudentLearn = () => {
     if (activeTab !== 'all' && item.type !== activeTab) return false;
 
     // Filter by search
-    if (searchQuery && !item.title.toLowerCase().includes(searchQuery.toLowerCase())) return false;
+    if (searchQuery && !item.title?.toLowerCase().includes(searchQuery.toLowerCase())) return false;
 
     return true;
   });

@@ -12,7 +12,7 @@ import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import ErrorBoundary from "../../components/ErrorBoundary";
-import { API_URL } from '../../config';
+import { apiFetch } from "../../utils/api";
 
 const CreateLecture = () => {
   const { user } = useAuth();
@@ -41,13 +41,13 @@ const CreateLecture = () => {
 
   useEffect(() => {
     // Fetch batches
-    fetch(`${API_URL}/batches`)
+    apiFetch('/batches')
       .then(res => res.json())
       .then(data => setBatches(data))
       .catch(err => console.error(err));
 
     if (isEdit) {
-      fetch(`${API_URL}/lectures/${id}`)
+      apiFetch(`/lectures/${id}`)
         .then(res => res.json())
         .then(data => {
           setFormData({
@@ -87,7 +87,7 @@ const CreateLecture = () => {
     formData.append(type === 'video' ? 'video' : 'file', file);
     
     const endpoint = type === 'video' ? 'video' : 'lecture-resource';
-    const res = await fetch(`${API_URL}/upload/${endpoint}`, {
+    const res = await apiFetch(`/upload/${endpoint}`, {
       method: 'POST',
       body: formData
     });
@@ -169,9 +169,8 @@ const CreateLecture = () => {
       
       console.log("Sending payload:", payload);
 
-      const res = await fetch(`${API_URL}/lectures${isEdit ? `/${id}` : ''}`, {
+      const res = await apiFetch(`/lectures${isEdit ? `/${id}` : ''}`, {
         method: isEdit ? 'PUT' : 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
 

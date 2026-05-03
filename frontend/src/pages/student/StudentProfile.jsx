@@ -1,5 +1,5 @@
 import { useAuth } from '../../context/AuthContext';
-import { Mail, Shield, Hash, GraduationCap, Edit3 } from 'lucide-react';
+import { Mail, Shield, Hash, GraduationCap } from 'lucide-react';
 import './StudentProfile.css';
 
 const StudentProfile = () => {
@@ -19,9 +19,6 @@ const StudentProfile = () => {
               <h2 className="profile-name">{user?.name}</h2>
               <p className="profile-role">Student</p>
             </div>
-            <button className="btn btn-outline edit-profile-btn">
-              <Edit3 size={16} /> Edit
-            </button>
           </div>
 
           <div className="profile-details">

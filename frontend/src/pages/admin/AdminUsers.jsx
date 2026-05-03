@@ -1,10 +1,10 @@
-import { API_URL } from '../../config';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Edit2, CheckCircle, XCircle, Search, Filter, MoreVertical, ChevronDown, Activity, Users, Shield, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { motion } from 'framer-motion';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { apiFetch } from '../../utils/api';
 import './AdminUsers.css';
 
 const AdminUsers = () => {
@@ -25,7 +25,7 @@ const AdminUsers = () => {
 
   const fetchUsers = async () => {
     try {
-      const res = await fetch(`${API_URL}/users`);
+      const res = await apiFetch('/users');
       const data = await res.json();
       setUsersList(data);
     } catch (err) {
@@ -35,7 +35,7 @@ const AdminUsers = () => {
 
   const fetchBatches = async () => {
     try {
-      const res = await fetch(`${API_URL}/batches`);
+      const res = await apiFetch('/batches');
       const data = await res.json();
       setBatches(data);
     } catch (err) {
@@ -57,7 +57,7 @@ const AdminUsers = () => {
 
   const handleToggleStatus = async (userId) => {
     try {
-      const res = await fetch(`${API_URL}/users/${userId}/toggle-status`, { method: 'PUT' });
+      const res = await apiFetch(`/users/${userId}/toggle-status`, { method: 'PUT' });
       if (res.ok) {
         fetchUsers();
       }
@@ -70,7 +70,7 @@ const AdminUsers = () => {
     if (!window.confirm("Are you sure you want to delete this user? This action cannot be undone.")) return;
 
     try {
-      const res = await fetch(`${API_URL}/users/${userId}`, { method: 'DELETE' });
+      const res = await apiFetch(`/users/${userId}`, { method: 'DELETE' });
       if (res.ok) {
         toast.success("User deleted successfully");
         fetchUsers();
@@ -104,9 +104,8 @@ const AdminUsers = () => {
     }
 
     try {
-      const res = await fetch(`${API_URL}/users`, {
+      const res = await apiFetch('/users', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...data, role: activeTab })
       });
 

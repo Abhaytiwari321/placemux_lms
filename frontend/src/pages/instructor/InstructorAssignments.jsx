@@ -1,4 +1,3 @@
-import { API_URL } from '../../config';
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -18,6 +17,7 @@ import {
   Eye,
 } from "lucide-react";
 import { motion } from "framer-motion";
+import { apiFetch } from "../../utils/api";
 import "./InstructorAssignments.css";
 
 const InstructorAssignments = () => {
@@ -35,7 +35,7 @@ const InstructorAssignments = () => {
 
   const fetchBatches = async () => {
     try {
-      const res = await fetch(`${API_URL}/batches`);
+      const res = await apiFetch('/batches');
       const data = await res.json();
       setBatches(["All", ...data.map((b) => b.name)]);
     } catch (err) {
@@ -45,7 +45,7 @@ const InstructorAssignments = () => {
 
   const fetchAssignments = async () => {
     try {
-      const res = await fetch(`${API_URL}/assignments`);
+      const res = await apiFetch('/assignments');
       const data = await res.json();
       setAssignments(data);
       setLoading(false);
@@ -58,7 +58,7 @@ const InstructorAssignments = () => {
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this assignment?")) {
       try {
-        const res = await fetch(`${API_URL}/assignments/${id}`, {
+        const res = await apiFetch(`/assignments/${id}`, {
           method: "DELETE",
         });
         if (res.ok) {

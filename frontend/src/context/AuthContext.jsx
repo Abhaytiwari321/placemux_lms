@@ -5,13 +5,17 @@ const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
+  const [token, setToken] = useState(localStorage.getItem('placemux_token') || null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     // Check local storage for session
     const storedUser = localStorage.getItem('placemux_user');
-    if (storedUser) {
+    const storedToken = localStorage.getItem('placemux_token');
+    
+    if (storedUser && storedToken) {
       setUser(JSON.parse(storedUser));
+      setToken(storedToken);
     }
     setLoading(false);
   }, []);
@@ -30,9 +34,15 @@ export const AuthProvider = ({ children }) => {
         throw new Error(data.message || 'Invalid credentials');
       }
 
-      setUser(data);
-      localStorage.setItem('placemux_user', JSON.stringify(data));
-      return data;
+      // Secure Login: Store both token and user data
+      const { token: jwtToken, user: userData } = data;
+      
+      setUser(userData);
+      setToken(jwtToken);
+      localStorage.setItem('placemux_user', JSON.stringify(userData));
+      localStorage.setItem('placemux_token', jwtToken);
+      
+      return userData;
     } catch (err) {
       throw err;
     }
@@ -40,11 +50,20 @@ export const AuthProvider = ({ children }) => {
 
   const logout = () => {
     setUser(null);
+    setToken(null);
     localStorage.removeItem('placemux_user');
+    localStorage.removeItem('placemux_token');
+  };
+
+  const getAuthHeaders = () => {
+    return {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    };
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, loading }}>
+    <AuthContext.Provider value={{ user, token, login, logout, getAuthHeaders, loading }}>
       {!loading && children}
     </AuthContext.Provider>
   );
