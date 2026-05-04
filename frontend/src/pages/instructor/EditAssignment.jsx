@@ -29,6 +29,7 @@ const EditAssignment = () => {
   const [formData, setFormData] = useState({
     title: "",
     batch: "",
+    course: "",
     description: "",
     startDate: "",
     endDate: "",
@@ -64,6 +65,13 @@ const EditAssignment = () => {
     },
   ];
 
+  const courses = [
+    { name: 'AI/ML', code: 'AIML' },
+    { name: 'Data Analytics', code: 'DA' },
+    { name: 'MERN', code: 'MERN' },
+    { name: 'Android/IOS', code: 'ANIOS' }
+  ];
+
   useEffect(() => {
     fetchBatches();
     fetchAssignment();
@@ -89,6 +97,7 @@ const EditAssignment = () => {
       setFormData({
         title: data.title || "",
         batch: data.batch || "",
+        course: data.course || "",
         description: data.description || "",
         startDate: formatDateForInput(data.startDate),
         endDate: formatDateForInput(data.endDate),
@@ -296,7 +305,7 @@ const EditAssignment = () => {
           <div className="form-section card">
             <div className="section-header">
               <h2>Basic Information</h2>
-              <p className="section-subtitle">Title, batch, and assignment duration</p>
+              <p className="section-subtitle">Title, batch, course, and assignment duration</p>
             </div>
 
             <div className="form-grid grid-2">
@@ -331,6 +340,27 @@ const EditAssignment = () => {
                   ))}
                 </select>
               </div>
+            </div>
+
+            <div className="form-grid grid-2">
+              <div className="form-group">
+                <label htmlFor="course" className="label">Course (Optional)</label>
+                <select
+                  id="course"
+                  name="course"
+                  className="input"
+                  value={formData.course}
+                  onChange={handleFieldChange}
+                >
+                  <option value="">All Courses</option>
+                  {courses.map((course) => (
+                    <option key={course.code} value={course.code}>
+                      {course.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-group" style={{visibility: 'hidden'}}></div>
             </div>
 
             <div className="form-grid grid-2">

@@ -9,6 +9,7 @@ const userSchema = new mongoose.Schema({
   isActive: { type: Boolean, default: true },
   code: { type: String }, // For Instructor/Student ID codes
   batch: { type: String }, // For Students
+  course: { type: String }, // For Students (e.g. AIML, DA, MERN, ANIOS)
   dateOfBirth: { type: Date },
   phone: { type: String },
   address: { type: String },

@@ -27,6 +27,7 @@ const CreateLecture = () => {
   const [formData, setFormData] = useState({
     title: '',
     batches: [], // Array of batch names
+    course: '',
     publishToAll: false,
     type: 'video', // 'video', 'link', 'meeting'
     videoUrl: '',
@@ -38,6 +39,13 @@ const CreateLecture = () => {
 
   const [videoFile, setVideoFile] = useState(null);
   const [tempResources, setTempResources] = useState([]);
+
+  const courses = [
+    { name: 'AI/ML', code: 'AIML' },
+    { name: 'Data Analytics', code: 'DA' },
+    { name: 'MERN', code: 'MERN' },
+    { name: 'Android/IOS', code: 'ANIOS' }
+  ];
 
   useEffect(() => {
     // Fetch batches
@@ -301,6 +309,25 @@ const CreateLecture = () => {
                     </label>
                   ))}
                 </div>
+              </div>
+            )}
+            
+            {!formData.publishToAll && (
+              <div className="input-group mt-4">
+                <label className="input-label">Select Course (Optional)</label>
+                <select
+                  name="course"
+                  className="input-field"
+                  value={formData.course}
+                  onChange={handleInputChange}
+                >
+                  <option value="">All Courses</option>
+                  {courses.map((course) => (
+                    <option key={course.code} value={course.code}>
+                      {course.name}
+                    </option>
+                  ))}
+                </select>
               </div>
             )}
           </div>

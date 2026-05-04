@@ -14,7 +14,7 @@ async function getNextCode(prefix) {
 
 const createUser = async (req, res) => {
   try {
-    const { name, email, password, role, batch, permissions, dateOfBirth, phone, address } = req.body;
+    const { name, email, password, role, batch, course, permissions, dateOfBirth, phone, address } = req.body;
     
     // Check if email exists
     const existing = await User.findOne({ email });
@@ -29,7 +29,7 @@ const createUser = async (req, res) => {
     }
 
     const user = new User({
-      name, email, password, role, batch, code, permissions,
+      name, email, password, role, batch, course, code, permissions,
       dateOfBirth, phone, address,
       isActive: true
     });
@@ -43,7 +43,7 @@ const createUser = async (req, res) => {
 
 const updateUser = async (req, res) => {
   try {
-    const { name, password, permissions, isActive, dateOfBirth, phone, address } = req.body;
+    const { name, password, permissions, isActive, dateOfBirth, phone, address, course, batch } = req.body;
     
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ message: 'User not found' });
@@ -55,6 +55,8 @@ const updateUser = async (req, res) => {
     if (dateOfBirth) user.dateOfBirth = dateOfBirth;
     if (phone) user.phone = phone;
     if (address) user.address = address;
+    if (course) user.course = course;
+    if (batch) user.batch = batch;
 
     await user.save();
     res.json(user);
@@ -107,7 +109,9 @@ const loginUser = async (req, res) => {
       id: user._id,
       role: user.role,
       name: user.name,
-      email: user.email
+      email: user.email,
+      batch: user.batch,
+      course: user.course
     };
 
     const token = jwt.sign(

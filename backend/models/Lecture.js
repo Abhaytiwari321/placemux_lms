@@ -11,6 +11,7 @@ const lectureSchema = new mongoose.Schema({
   description: { type: String, required: true }, // Rich text
   batches: [{ type: String }], // Array of batches
   publishToAll: { type: Boolean, default: false },
+  course: { type: String, default: "" }, // Added course field
   type: { type: String, enum: ['video', 'link', 'meeting']},
   videoUrl: { type: String }, // For links/meetings or S3 key for files
   videoFileType: { type: String }, // e.g., 'upload' or 'url'

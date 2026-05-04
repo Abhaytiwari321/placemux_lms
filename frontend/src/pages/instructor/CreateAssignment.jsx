@@ -20,6 +20,7 @@ const CreateAssignment = () => {
   const [formData, setFormData] = useState({
     title: "",
     batch: "",
+    course: "",
     description: "",
     startDate: "",
     endDate: "",
@@ -62,6 +63,13 @@ const CreateAssignment = () => {
       type: "file",
       placeholder: "Upload files (PDF, ZIP, etc.)",
     },
+  ];
+
+  const courses = [
+    { name: 'AI/ML', code: 'AIML' },
+    { name: 'Data Analytics', code: 'DA' },
+    { name: 'MERN', code: 'MERN' },
+    { name: 'Android/IOS', code: 'ANIOS' }
   ];
 
   useEffect(() => {
@@ -276,7 +284,7 @@ const CreateAssignment = () => {
             <div className="section-header">
               <h2>Basic Information</h2>
               <p className="section-subtitle">
-                Title, batch, and assignment duration
+                Title, batch, course, and assignment duration
               </p>
             </div>
 
@@ -316,6 +324,31 @@ const CreateAssignment = () => {
                     </option>
                   ))}
                 </select>
+              </div>
+            </div>
+
+            <div className="form-grid grid-2">
+              <div className="form-group">
+                <label htmlFor="course" className="label">
+                  Course (Optional)
+                </label>
+                <select
+                  id="course"
+                  name="course"
+                  className="input"
+                  value={formData.course}
+                  onChange={handleFieldChange}
+                >
+                  <option value="">All Courses</option>
+                  {courses.map((course) => (
+                    <option key={course.code} value={course.code}>
+                      {course.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-group" style={{visibility: 'hidden'}}>
               </div>
             </div>
 

@@ -47,6 +47,14 @@ const StudentProfile = () => {
             </div>
 
             <div className="detail-item">
+              <div className="detail-icon"><GraduationCap size={20} /></div>
+              <div className="detail-content">
+                <label>Course</label>
+                <div>{user?.course || 'Not Assigned'}</div>
+              </div>
+            </div>
+
+            <div className="detail-item">
               <div className="detail-icon"><Shield size={20} /></div>
               <div className="detail-content">
                 <label>Account Status</label>

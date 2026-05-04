@@ -154,12 +154,20 @@ const EditUser = () => {
               <div style={{ fontSize: '15px', color: 'var(--text-main)', fontWeight: 500 }}>{userData.code}</div>
             </div>
             {userData.role === 'student' && (
-              <div className="info-item">
-                <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
-                  <Layers size={14} /> BATCH (READ-ONLY)
-                </label>
-                <div style={{ fontSize: '15px', color: 'var(--text-main)', fontWeight: 500 }}>{userData.batch}</div>
-              </div>
+              <>
+                <div className="info-item">
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
+                    <Layers size={14} /> BATCH (READ-ONLY)
+                  </label>
+                  <div style={{ fontSize: '15px', color: 'var(--text-main)', fontWeight: 500 }}>{userData.batch}</div>
+                </div>
+                <div className="info-item">
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
+                    <Layers size={14} /> COURSE (READ-ONLY)
+                  </label>
+                  <div style={{ fontSize: '15px', color: 'var(--text-main)', fontWeight: 500 }}>{userData.course || 'N/A'}</div>
+                </div>
+              </>
             )}
           </div>
 

@@ -18,6 +18,7 @@ const assignmentSchema = new mongoose.Schema({
   batch: { type: String, required: true },
   startDate: { type: Date, required: true },
   endDate: { type: Date, required: true },
+  course: { type: String, default: "" }, // Added course field
   attachmentUrl: { type: String, default: "" }, // Cloudinary URL (legacy)
   attachmentUrls: [{ url: String, name: String }], // Array of attachments
   submissionFields: [submissionFieldSchema], // Configuration of what students need to submit

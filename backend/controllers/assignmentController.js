@@ -2,7 +2,17 @@ const Assignment = require("../models/Assignment");
 
 const getAllAssignments = async (req, res) => {
   try {
-    const assignments = await Assignment.find().sort({ createdAt: -1 });
+    let query = {};
+    if (req.user && req.user.role === 'student') {
+      query = { 
+        batch: req.user.batch, 
+        $or: [
+          { course: req.user.course },
+          { course: { $in: [null, ""] } }
+        ]
+      };
+    }
+    const assignments = await Assignment.find(query).sort({ createdAt: -1 });
     res.json(assignments);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -25,6 +35,7 @@ const createAssignment = async (req, res) => {
     title,
     description,
     batch,
+    course,
     startDate,
     endDate,
     attachmentUrl,
@@ -32,7 +43,6 @@ const createAssignment = async (req, res) => {
     submissionFields,
   } = req.body;
 
-  // Validate required fields
   if (!title || !description || !batch || !startDate || !endDate) {
     return res.status(400).json({ message: "Missing required fields" });
   }
@@ -41,6 +51,7 @@ const createAssignment = async (req, res) => {
     title,
     description,
     batch,
+    course,
     startDate,
     endDate,
     attachmentUrl: attachmentUrl || "",
@@ -66,6 +77,7 @@ const updateAssignment = async (req, res) => {
       title,
       description,
       batch,
+      course,
       startDate,
       endDate,
       attachmentUrl,
@@ -76,6 +88,7 @@ const updateAssignment = async (req, res) => {
     if (title) assignment.title = title;
     if (description) assignment.description = description;
     if (batch) assignment.batch = batch;
+    if (course) assignment.course = course;
     if (startDate) assignment.startDate = startDate;
     if (endDate) assignment.endDate = endDate;
     if (attachmentUrl !== undefined) assignment.attachmentUrl = attachmentUrl;

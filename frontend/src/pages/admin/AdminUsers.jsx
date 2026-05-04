@@ -23,6 +23,13 @@ const AdminUsers = () => {
     viewStudents: true
   });
 
+  const courses = [
+    { name: 'AI/ML', code: 'AIML' },
+    { name: 'Data Analytics', code: 'DA' },
+    { name: 'MERN', code: 'MERN' },
+    { name: 'Android/IOS', code: 'ANIOS' }
+  ];
+
   const fetchUsers = async () => {
     try {
       const res = await apiFetch('/users');
@@ -216,7 +223,14 @@ const AdminUsers = () => {
                     {activeTab !== 'admin' && (
                       <td>
                         <div className="user-td-code">
-                          {activeTab === 'student' ? (user.batch || 'Unassigned') : (user.code || 'N/A')}
+                          {activeTab === 'student' ? (
+                            <>
+                              <div>{user.batch || 'Unassigned'}</div>
+                              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{user.course || 'No Course'}</div>
+                            </>
+                          ) : (
+                            user.code || 'N/A'
+                          )}
                         </div>
                       </td>
                     )}
@@ -301,12 +315,21 @@ const AdminUsers = () => {
                 </div>
 
                 {activeTab === 'student' && (
-                  <div className="input-group">
-                    <label className="input-label">Batch</label>
-                    <select name="batch" className="input-field" required>
-                      <option value="">Select Batch</option>
-                      {batches.map(b => <option key={b._id} value={b.name}>{b.name}</option>)}
-                    </select>
+                  <div className="grid-2">
+                    <div className="input-group">
+                      <label className="input-label">Batch *</label>
+                      <select name="batch" className="input-field" required>
+                        <option value="">Select Batch</option>
+                        {batches.map(b => <option key={b._id} value={b.name}>{b.name}</option>)}
+                      </select>
+                    </div>
+                    <div className="input-group">
+                      <label className="input-label">Course *</label>
+                      <select name="course" className="input-field" required>
+                        <option value="">Select Course</option>
+                        {courses.map(c => <option key={c.code} value={c.code}>{c.name} ({c.code})</option>)}
+                      </select>
+                    </div>
                   </div>
                 )}
 

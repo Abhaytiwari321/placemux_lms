@@ -2,7 +2,22 @@ const Lecture = require('../models/Lecture');
 
 const getAllLectures = async (req, res) => {
   try {
-    const lectures = await Lecture.find().sort({ createdAt: -1 });
+    let query = {};
+    if (req.user && req.user.role === 'student') {
+      query = {
+        $or: [
+          { publishToAll: true },
+          { 
+            batches: { $in: [req.user.batch] }, 
+            $or: [
+              { course: req.user.course },
+              { course: { $in: [null, ""] } }
+            ] 
+          }
+        ]
+      };
+    }
+    const lectures = await Lecture.find(query).sort({ createdAt: -1 });
     res.json(lectures);
   } catch (err) {
     res.status(500).json({ message: err.message });
