@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { 
   ArrowLeft, Save, UploadCloud, Video, Link as LinkIcon, 
-  Monitor, Calendar, Trash2, FileText, CheckCircle
+  Monitor, Calendar, Trash2, FileText, CheckCircle, Users
 } from 'lucide-react';
 import { Editor } from "primereact/editor";
 import "primereact/resources/themes/lara-light-blue/theme.css";
@@ -13,6 +13,8 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import ErrorBoundary from "../../components/ErrorBoundary";
 import { apiFetch } from "../../utils/api";
+import Button from '../../components/ui/Button';
+import BackButton from '../../components/ui/BackButton';
 
 const CreateLecture = () => {
   const { user } = useAuth();
@@ -23,6 +25,7 @@ const CreateLecture = () => {
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
   const [batches, setBatches] = useState([]);
+  const [courses, setCourses] = useState([]);
   
   const [formData, setFormData] = useState({
     title: '',
@@ -40,19 +43,25 @@ const CreateLecture = () => {
   const [videoFile, setVideoFile] = useState(null);
   const [tempResources, setTempResources] = useState([]);
 
-  const courses = [
-    { name: 'AI/ML', code: 'AIML' },
-    { name: 'Data Analytics', code: 'DA' },
-    { name: 'MERN', code: 'MERN' },
-    { name: 'Android/IOS', code: 'ANIOS' }
-  ];
+
 
   useEffect(() => {
-    // Fetch batches
-    apiFetch('/batches')
-      .then(res => res.json())
-      .then(data => setBatches(data))
-      .catch(err => console.error(err));
+    const fetchOptions = async () => {
+      try {
+        const [batchRes, courseRes] = await Promise.all([
+          apiFetch('/batches'),
+          apiFetch('/courses')
+        ]);
+        const batchData = await batchRes.json();
+        const courseData = await courseRes.json();
+        setBatches(batchData);
+        setCourses(courseData);
+      } catch (err) {
+        console.error(err);
+        toast.error('Failed to load configurations');
+      }
+    };
+    fetchOptions();
 
     if (isEdit) {
       apiFetch(`/lectures/${id}`)
@@ -201,29 +210,29 @@ const CreateLecture = () => {
 
   return (
     <motion.div 
-      className="create-lecture-page"
+      className="pm-form-container"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      style={{ padding: '2rem', maxWidth: '1000px', margin: '0 auto' }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-        <button className="btn-back" onClick={() => navigate('/instructor/lectures')} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
-          <ArrowLeft size={18} /> Back to Lectures
-        </button>
-        <div style={{ display: 'flex', gap: '1rem' }}>
-          <button className="btn btn-outline" onClick={() => navigate('/instructor/lectures')}>Cancel</button>
-          <button className="btn btn-primary" onClick={handleSubmit} disabled={saving}>
-            <Save size={18} /> {saving ? 'Saving...' : (isEdit ? 'Update' : 'Publish')}
-          </button>
+      <div className="pm-form-header">
+        <div className="pm-form-header-title">
+          <BackButton label="Back to Lectures" to="/instructor/lectures" />
+          <h1 className="page-title">{isEdit ? 'Edit Lecture' : 'Create New Lecture'}</h1>
+        </div>
+        <div className="pm-form-header-actions">
+          <Button variant="secondary" onClick={() => navigate('/instructor/lectures')}>Cancel</Button>
+          <Button variant="primary" onClick={handleSubmit} disabled={saving} icon={Save}>
+            {saving ? 'Saving...' : (isEdit ? 'Update' : 'Publish')}
+          </Button>
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem' }}>
-        <div className="main-content">
-          <div className="card mb-6" style={{ padding: '2rem' }}>
-            <h2 className="section-title mb-4">Lecture Details</h2>
+      <div className="pm-form-layout">
+        <div className="pm-form-main">
+          <div className="pm-form-section">
+            <h2 className="pm-form-section-title"><FileText size={20} /> Lecture Content</h2>
             <div className="input-group">
-              <label className="input-label">Title *</label>
+              <label className="input-label">Lecture Title *</label>
               <input 
                 type="text" 
                 name="title"
@@ -236,13 +245,13 @@ const CreateLecture = () => {
             </div>
 
             <div className="input-group">
-              <label className="input-label">Description (Rich Text)</label>
+              <label className="input-label">Description & Instructions *</label>
               <div className="editor-wrapper">
                 <ErrorBoundary>
                   <Editor 
                     value={formData.description || ""} 
                     onTextChange={(e) => setFormData(prev => ({ ...prev, description: e.htmlValue || "" }))}
-                    style={{ height: '350px' }}
+                    style={{ height: '400px' }}
                     placeholder="Describe what students will learn in this lecture..."
                   />
                 </ErrorBoundary>
@@ -250,56 +259,51 @@ const CreateLecture = () => {
             </div>
           </div>
 
-          <div className="card" style={{ padding: '2rem' }}>
-            <h2 className="section-title mb-4">Attachments & Resources</h2>
-            <div 
-              className="upload-dropzone" 
-              style={{ border: '2px dashed var(--border-color)', borderRadius: '12px', padding: '2rem', textAlign: 'center', backgroundColor: 'var(--bg-hover)', cursor: 'pointer', position: 'relative' }}
-            >
-              <UploadCloud size={32} color="var(--primary)" style={{ marginBottom: '0.5rem' }} />
-              <p style={{ fontWeight: 600 }}>Click to upload resources</p>
-              <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>PDF, ZIP, Images, etc. (Max 50MB)</p>
+          <div className="pm-form-section">
+            <h2 className="pm-form-section-title"><UploadCloud size={20} /> Attachments & Resources</h2>
+            <div className="upload-dropzone">
+              <UploadCloud size={32} className="upload-dropzone-icon" />
+              <p style={{ fontWeight: 600 }}>Click or drag to upload resources</p>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>PDF, ZIP, Images, etc. (Max 50MB)</p>
               <input type="file" multiple style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer' }} onChange={addResources} />
             </div>
 
-            <div className="resources-list mt-4">
+            <div className="resources-list mt-6">
               {formData.resources.map((res, i) => (
-                <div key={i} className="resource-item" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 15px', backgroundColor: 'var(--bg-hover)', borderRadius: '8px', marginBottom: '0.5rem' }}>
+                <div key={i} className="resource-item">
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <FileText size={18} color="var(--primary)" />
                     <span style={{ fontSize: '14px', fontWeight: 500 }}>{res.name}</span>
                   </div>
-                  <button className="text-danger" style={{ background: 'none', border: 'none' }} onClick={() => removeResource(i)}>
-                    <Trash2 size={16} />
-                  </button>
+                  <Button variant="ghost" size="sm" className="text-danger" onClick={() => removeResource(i)} icon={Trash2} />
                 </div>
               ))}
             </div>
           </div>
         </div>
 
-        <div className="sidebar">
-          <div className="card mb-6" style={{ padding: '1.5rem' }}>
-            <h3 className="section-title mb-4" style={{ fontSize: '16px' }}>Target Audience</h3>
+        <div className="pm-form-sidebar">
+          <div className="pm-form-section">
+            <h3 className="pm-form-section-title"><Users size={18} /> Visibility</h3>
             
-            <div className="input-group mb-4">
-              <label className="checkbox-group" style={{ backgroundColor: 'var(--primary-50)', padding: '10px', borderRadius: '8px', cursor: 'pointer' }}>
+            <div className="input-group">
+              <label className="checkbox-card">
                 <input 
                   type="checkbox" 
                   name="publishToAll" 
                   checked={formData.publishToAll} 
                   onChange={handleInputChange} 
                 />
-                <span style={{ fontWeight: 700, color: 'var(--primary)', fontSize: '14px' }}>Publish to All Batches</span>
+                <span style={{ fontWeight: 600, color: 'var(--primary)', fontSize: '14px' }}>Publish to All Batches</span>
               </label>
             </div>
 
             {!formData.publishToAll && (
               <div className="input-group">
-                <label className="input-label">Select Specific Batches</label>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '8px', maxHeight: '150px', overflowY: 'auto', padding: '10px', border: '1px solid var(--border-color)', borderRadius: '8px', backgroundColor: 'var(--bg-hover)' }}>
+                <label className="input-label">Target Batches</label>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '180px', overflowY: 'auto', padding: '12px', border: '1px solid var(--border-color)', borderRadius: '8px', background: 'var(--bg-main)' }}>
                   {batches.map(b => (
-                    <label key={b._id} className="checkbox-group" style={{ cursor: 'pointer', padding: '4px' }}>
+                    <label key={b._id} style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', padding: '4px' }}>
                       <input 
                         type="checkbox" 
                         checked={formData.batches.includes(b.name)} 
@@ -314,7 +318,7 @@ const CreateLecture = () => {
             
             {!formData.publishToAll && (
               <div className="input-group mt-4">
-                <label className="input-label">Select Course (Optional)</label>
+                <label className="input-label">Specific Course (Optional)</label>
                 <select
                   name="course"
                   className="input-field"
@@ -322,52 +326,55 @@ const CreateLecture = () => {
                   onChange={handleInputChange}
                 >
                   <option value="">All Courses</option>
-                  {courses.map((course) => (
-                    <option key={course.code} value={course.code}>
-                      {course.name}
-                    </option>
-                  ))}
+                  {Array.from(new Set(formData.batches.flatMap(bName => batches.find(b => b.name === bName)?.courses || []))).map((code) => {
+                    const course = courses.find(c => c.code === code) || { name: code, code };
+                    return (
+                      <option key={course.code} value={course.code}>
+                        {course.name}
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
             )}
           </div>
 
-          <div className="card mb-6" style={{ padding: '1.5rem' }}>
-            <h3 className="section-title mb-4" style={{ fontSize: '16px' }}>Delivery Configuration</h3>
+          <div className="pm-form-section">
+            <h3 className="pm-form-section-title"><Monitor size={18} /> Settings</h3>
 
             <div className="input-group">
-              <label className="input-label">Open Date *</label>
+              <label className="input-label">Release Date *</label>
               <input type="date" name="openDate" className="input-field" required value={formData.openDate} onChange={handleInputChange} />
-              <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>Lecture will be hidden from students until this date.</p>
             </div>
 
             <div className="input-group">
               <label className="input-label">Content Type</label>
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 {['video', 'link', 'meeting'].map(type => (
-                  <button 
+                  <Button 
                     key={type}
                     type="button"
-                    className={`btn btn-sm ${formData.type === type ? 'btn-primary' : 'btn-outline'}`}
+                    variant={formData.type === type ? 'primary' : 'secondary'}
+                    size="sm"
                     onClick={() => setFormData(prev => ({ ...prev, type }))}
-                    style={{ textTransform: 'capitalize' }}
+                    style={{ textTransform: 'capitalize', flex: 1 }}
+                    icon={type === 'video' ? Monitor : type === 'meeting' ? Video : LinkIcon}
                   >
-                    {type === 'video' ? <Monitor size={14} className="mr-1" /> : type === 'meeting' ? <Video size={14} className="mr-1" /> : <LinkIcon size={14} className="mr-1" />}
                     {type}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
 
             {formData.type === 'video' ? (
-              <div className="file-upload-zone" style={{ border: '2px dashed var(--primary-50)', padding: '1rem', textAlign: 'center', borderRadius: '10px', marginTop: '1rem' }}>
+              <div className="upload-dropzone" style={{ padding: '1.5rem', marginTop: '1rem' }}>
                 <UploadCloud size={24} color="var(--primary)" />
-                <p style={{ fontSize: '12px', margin: '8px 0' }}>{videoFile ? videoFile.name : 'Select Video File (MP4)'}</p>
-                <input type="file" accept="video/*" style={{ fontSize: '12px' }} onChange={(e) => setVideoFile(e.target.files[0])} />
+                <p style={{ fontSize: '12px', margin: '8px 0', fontWeight: 500 }}>{videoFile ? videoFile.name : 'Select Video File'}</p>
+                <input type="file" accept="video/*" style={{ fontSize: '12px', width: '100%' }} onChange={(e) => setVideoFile(e.target.files[0])} />
               </div>
             ) : (
               <div className="input-group" style={{ marginTop: '1rem' }}>
-                <label className="input-label">{formData.type === 'meeting' ? 'Meeting Link' : 'External Link'}</label>
+                <label className="input-label">{formData.type === 'meeting' ? 'Meeting Link' : 'External URL'}</label>
                 <input 
                   type="url" 
                   name="videoUrl"
@@ -380,12 +387,12 @@ const CreateLecture = () => {
             )}
           </div>
 
-          <div className="card" style={{ padding: '1.5rem', backgroundColor: 'var(--success-light)', borderColor: 'var(--success)' }}>
-            <div style={{ display: 'flex', gap: '10px', color: 'var(--success)' }}>
-              <CheckCircle size={20} />
+          <div className="pm-form-section" style={{ backgroundColor: 'var(--success-light)', borderColor: 'var(--success)' }}>
+            <div style={{ display: 'flex', gap: '12px', color: 'var(--success)' }}>
+              <CheckCircle size={24} />
               <div>
-                <div style={{ fontWeight: 700, fontSize: '14px' }}>Ready to Publish?</div>
-                <p style={{ fontSize: '12px', margin: '4px 0 0' }}>Make sure you've selected the correct batch and open date.</p>
+                <div style={{ fontWeight: 700, fontSize: '14px' }}>Ready to Publish</div>
+                <p style={{ fontSize: '12px', margin: '4px 0 0', opacity: 0.8 }}>Verify all details before saving.</p>
               </div>
             </div>
           </div>

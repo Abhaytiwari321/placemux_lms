@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { apiFetch } from '../../utils/api';
 import { 
-  Video, FileText, ExternalLink, Bug, LayoutGrid
+  Video, FileText, ExternalLink, Bug, LayoutGrid, Target
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -105,6 +105,16 @@ const InstructorDashboard = () => {
             <div style={{textAlign: 'left'}}>
               <div style={{fontWeight: 600, color: 'var(--text-main)', fontSize: '14px'}}>Create New Lecture</div>
               <div style={{fontSize: '12px', color: 'var(--text-muted)'}}>Videos, links, and scheduled content</div>
+            </div>
+          </button>
+
+          <button className="btn btn-outline" style={{justifyContent: 'flex-start', padding: '1rem', borderStyle: 'dashed'}} onClick={() => navigate('/instructor/create-group-task')}>
+            <div style={{backgroundColor: 'rgba(34, 197, 94, 0.1)', padding: '0.5rem', borderRadius: '8px', marginRight: '1rem'}}>
+              <Target size={20} color="#22c55e" />
+            </div>
+            <div style={{textAlign: 'left'}}>
+              <div style={{fontWeight: 600, color: 'var(--text-main)', fontSize: '14px'}}>Create Group Task</div>
+              <div style={{fontSize: '12px', color: 'var(--text-muted)'}}>Assign specific tasks to student groups</div>
             </div>
           </button>
         </div>

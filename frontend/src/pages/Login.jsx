@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Navigate } from 'react-router-dom';
+import Button from '../components/ui/Button';
 import './Login.css';
 
 const Login = () => {
@@ -59,9 +60,9 @@ const Login = () => {
             />
           </div>
 
-          <button type="submit" className="btn btn-primary login-btn">
+          <Button type="submit" variant="primary" className="login-btn">
             Sign In
-          </button>
+          </Button>
         </form>
       </div>
     </div>

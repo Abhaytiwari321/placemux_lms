@@ -5,10 +5,12 @@ import { Editor } from "primereact/editor";
 import "primereact/resources/themes/lara-light-blue/theme.css";
 import "primereact/resources/primereact.css";
 import "primeicons/primeicons.css";
-import { ArrowLeft, Plus, Trash2, Upload, X } from "lucide-react";
+import { ArrowLeft, Plus, Trash2, Upload, X, FileText, Check, Calendar, CheckCircle, Users } from "lucide-react";
 import { motion } from "framer-motion";
 import ErrorBoundary from "../../components/ErrorBoundary";
 import { apiFetch } from "../../utils/api";
+import Button from "../../components/ui/Button";
+import BackButton from "../../components/ui/BackButton";
 import "./CreateAssignment.css";
 
 const formatDateForInput = (dateString) => {
@@ -22,6 +24,7 @@ const EditAssignment = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [batches, setBatches] = useState([]);
+  const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [uploadingFile, setUploadingFile] = useState(false);
@@ -65,28 +68,29 @@ const EditAssignment = () => {
     },
   ];
 
-  const courses = [
-    { name: 'AI/ML', code: 'AIML' },
-    { name: 'Data Analytics', code: 'DA' },
-    { name: 'MERN', code: 'MERN' },
-    { name: 'Android/IOS', code: 'ANIOS' }
-  ];
+
 
   useEffect(() => {
-    fetchBatches();
+    const fetchOptions = async () => {
+      try {
+        const [batchRes, courseRes] = await Promise.all([
+          apiFetch('/batches'),
+          apiFetch('/courses')
+        ]);
+        const batchData = await batchRes.json();
+        const courseData = await courseRes.json();
+        setBatches(batchData);
+        setCourses(courseData);
+      } catch (err) {
+        console.error(err);
+        toast.error('Failed to load configurations');
+      }
+    };
+    fetchOptions();
     fetchAssignment();
   }, [id]);
 
-  const fetchBatches = async () => {
-    try {
-      const res = await apiFetch('/batches');
-      const data = await res.json();
-      setBatches(data);
-    } catch (err) {
-      console.error("Error fetching batches:", err);
-      toast.error("Failed to load batches");
-    }
-  };
+
 
   const fetchAssignment = async () => {
     try {
@@ -276,58 +280,182 @@ const EditAssignment = () => {
   };
 
   if (fetching) {
-    return <div className="loading-state">Loading assignment details...</div>;
+    return (
+      <div className="pm-form-container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh' }}>
+        <div style={{ textAlign: 'center' }}>
+          <div className="spinner" style={{ margin: '0 auto 1rem' }}></div>
+          <p style={{ color: 'var(--text-secondary)' }}>Loading assignment details...</p>
+        </div>
+      </div>
+    );
   }
 
   return (
     <ErrorBoundary>
       <motion.div
-        className="create-assignment-page"
+        className="pm-form-container"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
       >
-        <div className="create-assignment-header">
-          <button
-            className="btn-back"
-            onClick={() => navigate("/instructor/assignments")}
-          >
-            <ArrowLeft size={20} />
-            Back to Assignments
-          </button>
-          <h1 className="page-title">Edit Assignment</h1>
-          <p className="page-subtitle">
-            Update assignment details, submission requirements, and deadlines
-          </p>
+        <div className="pm-form-header">
+          <div className="pm-form-header-title">
+            <BackButton label="Back to Assignments" to="/instructor/assignments" />
+            <h1 className="page-title">Edit Assignment</h1>
+          </div>
+          <div className="pm-form-header-actions">
+            <Button variant="secondary" onClick={() => navigate("/instructor/assignments")}>Cancel</Button>
+            <Button onClick={handleSubmit} loading={loading} icon={CheckCircle}>
+              Save Changes
+            </Button>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="create-assignment-form">
-          <div className="form-section card">
-            <div className="section-header">
-              <h2>Basic Information</h2>
-              <p className="section-subtitle">Title, batch, course, and assignment duration</p>
-            </div>
-
-            <div className="form-grid grid-2">
-              <div className="form-group">
-                <label htmlFor="title" className="label">Assignment Title <span className="required">*</span></label>
+        <form onSubmit={handleSubmit} className="pm-form-layout">
+          <div className="pm-form-main">
+            {/* Section: Basic Information */}
+            <div className="pm-form-section">
+              <h2 className="pm-form-section-title"><FileText size={20} /> Assignment Details</h2>
+              
+              <div className="input-group">
+                <label className="input-label">Assignment Title *</label>
                 <input
-                  id="title"
                   type="text"
                   name="title"
-                  className="input"
+                  className="input-field"
+                  placeholder="e.g., Build a Todo App"
                   value={formData.title}
                   onChange={handleFieldChange}
                   required
                 />
               </div>
 
-              <div className="form-group">
-                <label htmlFor="batch" className="label">Batch <span className="required">*</span></label>
+              <div className="input-group">
+                <label className="input-label">Description & Instructions *</label>
+                <div className="editor-wrapper">
+                  <ErrorBoundary>
+                    <Editor
+                      value={formData.description || ""}
+                      onTextChange={(e) => handleDescriptionChange(e.htmlValue || "")}
+                      style={{ height: "400px" }}
+                      placeholder="Enter assignment description..."
+                    />
+                  </ErrorBoundary>
+                </div>
+              </div>
+            </div>
+
+            {/* Section: Submission Requirements */}
+            <div className="pm-form-section">
+              <h2 className="pm-form-section-title"><Check size={20} /> Submission Requirements</h2>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '13px', marginBottom: '1.5rem' }}>
+                Define what students must provide for this assignment.
+              </p>
+
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
+                {fieldTemplates.map((template) => (
+                  <Button
+                    key={template.name}
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => addSubmissionField(template)}
+                    icon={Plus}
+                  >
+                    {template.label}
+                  </Button>
+                ))}
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                {formData.submissionFields.map((field, index) => (
+                  <motion.div
+                    key={index}
+                    className="resource-item"
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                      <div className="badge badge-primary">{field.type}</div>
+                      <span style={{ fontWeight: 600 }}>{field.label}</span>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px' }}>
+                        <input
+                          type="checkbox"
+                          checked={field.required}
+                          onChange={() => toggleFieldRequired(index)}
+                          style={{ width: '16px', height: '16px' }}
+                        />
+                        <span>Required</span>
+                      </label>
+                      <Button variant="ghost" size="sm" className="text-danger" onClick={() => removeSubmissionField(index)} icon={Trash2} />
+                    </div>
+                  </motion.div>
+                ))}
+                {formData.submissionFields.length === 0 && (
+                  <div style={{ textAlign: 'center', padding: '2rem', background: 'var(--bg-main)', borderRadius: '12px', border: '1px dashed var(--border-color)' }}>
+                    <p style={{ color: 'var(--text-muted)' }}>No submission fields added yet.</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Section: Assignment Resource */}
+            <div className="pm-form-section">
+              <h2 className="pm-form-section-title"><Upload size={20} /> Resources & Attachments</h2>
+              
+              <div className="upload-dropzone">
+                <input
+                  type="file"
+                  id="attachment"
+                  style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer' }}
+                  onChange={handleFileUpload}
+                  disabled={uploadingFile}
+                />
+                <Upload size={32} className="upload-dropzone-icon" />
+                <p style={{ fontWeight: 600 }}>{uploadingFile ? 'Uploading...' : 'Click or drag to upload'}</p>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>Templates, starter code, or reference files</p>
+              </div>
+
+              <div className="resources-list mt-6">
+                {/* Legacy single attachmentUrl */}
+                {formData.attachmentUrl && (!formData.attachmentUrls || formData.attachmentUrls.length === 0) && (
+                  <div className="resource-item">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <CheckCircle size={18} color="var(--success)" />
+                      <a href={formData.attachmentUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)', fontWeight: 600 }}>
+                        {formData.attachmentUrl.split('/').pop().split('?')[0] || 'View File'}
+                      </a>
+                    </div>
+                    <Button variant="ghost" size="sm" className="text-danger" onClick={() => setFormData(prev => ({...prev, attachmentUrl: ''}))} icon={Trash2} />
+                  </div>
+                )}
+
+                {formData.attachmentUrls && formData.attachmentUrls.map((att, idx) => (
+                  <div key={idx} className="resource-item">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <CheckCircle size={18} color="var(--success)" />
+                      <a href={att.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)', fontWeight: 600 }}>
+                        {att.name}
+                      </a>
+                    </div>
+                    <Button variant="ghost" size="sm" className="text-danger" onClick={() => removeAttachment(idx)} icon={X} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="pm-form-sidebar">
+            <div className="pm-form-section">
+              <h3 className="pm-form-section-title"><Users size={18} /> Visibility</h3>
+              
+              <div className="input-group">
+                <label className="input-label">Target Batch *</label>
                 <select
-                  id="batch"
                   name="batch"
-                  className="input"
+                  className="input-field"
                   value={formData.batch}
                   onChange={handleFieldChange}
                   required
@@ -340,224 +468,65 @@ const EditAssignment = () => {
                   ))}
                 </select>
               </div>
-            </div>
 
-            <div className="form-grid grid-2">
-              <div className="form-group">
-                <label htmlFor="course" className="label">Course (Optional)</label>
+              <div className="input-group">
+                <label className="input-label">Course (Optional)</label>
                 <select
-                  id="course"
                   name="course"
-                  className="input"
+                  className="input-field"
                   value={formData.course}
                   onChange={handleFieldChange}
                 >
                   <option value="">All Courses</option>
-                  {courses.map((course) => (
-                    <option key={course.code} value={course.code}>
-                      {course.name}
-                    </option>
-                  ))}
+                  {(batches.find(b => b.name === formData.batch)?.courses || []).map((code) => {
+                    const course = courses.find(c => c.code === code) || { name: code, code };
+                    return (
+                      <option key={course.code} value={course.code}>
+                        {course.name}
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
-              <div className="form-group" style={{visibility: 'hidden'}}></div>
             </div>
 
-            <div className="form-grid grid-2">
-              <div className="form-group">
-                <label htmlFor="startDate" className="label">Start Date <span className="required">*</span></label>
+            <div className="pm-form-section">
+              <h3 className="pm-form-section-title"><Calendar size={18} /> Schedule</h3>
+              
+              <div className="input-group">
+                <label className="input-label">Start Date *</label>
                 <input
-                  id="startDate"
                   type="datetime-local"
                   name="startDate"
-                  className="input"
+                  className="input-field"
                   value={formData.startDate}
                   onChange={handleFieldChange}
                   required
                 />
               </div>
 
-              <div className="form-group">
-                <label htmlFor="endDate" className="label">End Date (Deadline) <span className="required">*</span></label>
+              <div className="input-group">
+                <label className="input-label">End Date (Deadline) *</label>
                 <input
-                  id="endDate"
                   type="datetime-local"
                   name="endDate"
-                  className="input"
+                  className="input-field"
                   value={formData.endDate}
                   onChange={handleFieldChange}
                   required
                 />
               </div>
             </div>
-          </div>
 
-          <div className="form-section card">
-            <div className="section-header">
-              <h2>Assignment Description</h2>
-              <p className="section-subtitle">Use rich text to provide detailed instructions</p>
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="description" className="label">Description <span className="required">*</span></label>
-              <div className="editor-wrapper">
-                <ErrorBoundary>
-                  <Editor
-                    value={formData.description || ""}
-                    onTextChange={(e) => handleDescriptionChange(e.htmlValue || "")}
-                    style={{ height: "350px" }}
-                    placeholder="Enter assignment description..."
-                  />
-                </ErrorBoundary>
-              </div>
-            </div>
-          </div>
-
-          <div className="form-section card">
-            <div className="section-header">
-              <h2>Assignment Resource (Optional)</h2>
-              <p className="section-subtitle">Attach starter files, templates, or reference materials</p>
-            </div>
-
-            <div className="form-group">
-              <label className="label">Upload Files to Cloudflare R2</label>
-              
-              <div className="file-upload-area">
-                <input
-                  type="file"
-                  id="attachment"
-                  className="file-input"
-                  onChange={handleFileUpload}
-                  disabled={uploadingFile}
-                />
-                <label htmlFor="attachment" className="file-upload-label">
-                  {uploadingFile ? (
-                    <>
-                      <div className="spinner"></div>
-                      <span>Uploading...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Upload size={24} />
-                      <span>Click to upload or drag & drop</span>
-                      <small>PDF, ZIP, DOCX, or other files</small>
-                    </>
-                  )}
-                </label>
-              </div>
-
-              {/* Legacy single attachmentUrl */}
-              {formData.attachmentUrl && (!formData.attachmentUrls || formData.attachmentUrls.length === 0) && (
-                <div className="uploaded-file" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span className="text-success">✓ File attached:</span>
-                    <a href={formData.attachmentUrl} target="_blank" rel="noopener noreferrer" className="file-link">
-                      {formData.attachmentUrl.split('/').pop().split('?')[0] || 'View File'}
-                    </a>
-                  </div>
-                  <button type="button" className="btn-delete" onClick={() => setFormData(prev => ({...prev, attachmentUrl: ''}))} title="Remove attachment">
-                    <X size={18} /> Remove
-                  </button>
+            <div className="pm-form-section" style={{ backgroundColor: 'var(--success-light)', borderColor: 'var(--success)' }}>
+              <div style={{ display: 'flex', gap: '12px', color: 'var(--success)' }}>
+                <CheckCircle size={24} />
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '14px' }}>Ready to Save</div>
+                  <p style={{ fontSize: '12px', margin: '4px 0 0', opacity: 0.8 }}>Changes will be applied immediately to students.</p>
                 </div>
-              )}
-
-              {/* Multiple attachmentUrls */}
-              {formData.attachmentUrls && formData.attachmentUrls.map((att, idx) => (
-                <div key={idx} className="uploaded-file" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span className="text-success">✓ File attached:</span>
-                    <a href={att.url} target="_blank" rel="noopener noreferrer" className="file-link">
-                      {att.name || att.url.split('/').pop().split('?')[0] || 'View File'}
-                    </a>
-                  </div>
-                  <button type="button" className="btn-delete" onClick={() => removeAttachment(idx)} title="Remove attachment">
-                    <X size={18} /> Remove
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="form-section card">
-            <div className="section-header">
-              <h2>Submission Requirements <span className="required">*</span></h2>
-              <p className="section-subtitle">Configure what students need to submit</p>
-            </div>
-
-            <div className="templates-section">
-              <p className="templates-label">Quick Add:</p>
-              <div className="templates-grid">
-                {fieldTemplates.map((template) => (
-                  <button
-                    key={template.name}
-                    type="button"
-                    className="template-btn"
-                    onClick={() => addSubmissionField(template)}
-                  >
-                    <Plus size={16} />
-                    {template.label}
-                  </button>
-                ))}
               </div>
             </div>
-
-            {formData.submissionFields.length > 0 ? (
-              <div className="submission-fields-list">
-                {formData.submissionFields.map((field, index) => (
-                  <motion.div
-                    key={index}
-                    className="submission-field-item"
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                  >
-                    <div className="field-info">
-                      <div className="field-label">{field.label}</div>
-                      <div className="field-type-badge">{field.type}</div>
-                    </div>
-
-                    <div className="field-controls">
-                      <label className="checkbox-label">
-                        <input
-                          type="checkbox"
-                          checked={field.required}
-                          onChange={() => toggleFieldRequired(index)}
-                        />
-                        <span>Required</span>
-                      </label>
-                      <button
-                        type="button"
-                        className="btn-delete"
-                        onClick={() => removeSubmissionField(index)}
-                        title="Remove this field"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            ) : (
-              <div className="empty-fields">
-                <p>No submission fields added yet. Add at least one field above.</p>
-              </div>
-            )}
-          </div>
-
-          <div className="form-actions">
-            <button
-              type="button"
-              className="btn btn-outline"
-              onClick={() => navigate("/instructor/assignments")}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="btn btn-primary"
-              disabled={loading}
-            >
-              {loading ? "Updating..." : "Save Changes"}
-            </button>
           </div>
         </form>
       </motion.div>

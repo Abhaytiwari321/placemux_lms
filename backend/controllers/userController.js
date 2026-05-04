@@ -156,6 +156,16 @@ const deleteUser = async (req, res) => {
   }
 };
 
+const getStudentsByBatch = async (req, res) => {
+  try {
+    const { batch } = req.params;
+    const students = await User.find({ batch, role: 'student', isActive: true });
+    res.json(students);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
 module.exports = {
   createUser,
   updateUser,
@@ -163,5 +173,6 @@ module.exports = {
   getAllUsers,
   loginUser,
   toggleUserStatus,
-  deleteUser
+  deleteUser,
+  getStudentsByBatch
 };

@@ -8,6 +8,8 @@ import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { apiFetch } from '../../utils/api';
 import ErrorBoundary from '../../components/ErrorBoundary';
+import Button from '../../components/ui/Button';
+import BackButton from '../../components/ui/BackButton';
 
 const getDownloadUrl = (url) => {
   if (!url) return '';
@@ -108,9 +110,7 @@ const ViewSubmissions = () => {
         style={{ padding: '2rem' }}
       >
         <div style={{ marginBottom: '16px' }}>
-          <button className="btn-back" onClick={() => navigate('/instructor/assignments')} style={{ background: 'none', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', color: 'var(--text-muted)' }}>
-            <ArrowLeft size={18} /> Back to Assignments
-          </button>
+          <BackButton label="Back to Assignments" to="/instructor/assignments" />
         </div>
 
         {submissions.length === 0 ? (
@@ -193,14 +193,14 @@ const ViewSubmissions = () => {
                               <option key={i} value={i}>{i}/10</option>
                             ))}
                           </select>
-                          <button 
-                            className="btn btn-primary btn-sm"
+                          <Button 
+                            variant="primary" 
+                            size="sm"
                             style={{ padding: '4px 8px' }}
                             onClick={() => handleGradeSubmit(sub._id)}
                             disabled={savingGrade === sub._id}
-                          >
-                            {savingGrade === sub._id ? '...' : <Save size={16} />}
-                          </button>
+                            icon={Save}
+                          />
                           {sub.grade && (
                             <div title="Graded" style={{ color: 'var(--success)' }}>
                               <CheckCircle size={18} />

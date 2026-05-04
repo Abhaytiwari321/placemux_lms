@@ -8,6 +8,8 @@ import {
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { apiFetch } from '../../utils/api';
+import Button from '../../components/ui/Button';
+import BackButton from '../../components/ui/BackButton';
 
 const StudentLectureView = () => {
   const { id } = useParams();
@@ -52,9 +54,9 @@ const StudentLectureView = () => {
         <p style={{ color: 'var(--text-muted)', maxWidth: '400px', fontSize: '16px', lineHeight: 1.6 }}>
           This lecture is scheduled to open on <span style={{ fontWeight: 700, color: 'var(--text-main)' }}>{new Date(lecture.openDate).toLocaleDateString(undefined, { dateStyle: 'full' })}</span>. Please check back then!
         </p>
-        <button className="btn btn-primary mt-8" onClick={() => navigate('/student/learn')}>
-          <ArrowLeft size={18} /> Back to Learning
-        </button>
+        <Button variant="primary" className="mt-8" onClick={() => navigate('/student/learn')} icon={ArrowLeft}>
+          Back to Learning
+        </Button>
       </div>
     );
   }
@@ -76,9 +78,7 @@ const StudentLectureView = () => {
       animate={{ opacity: 1 }}
       style={{ padding: '2rem', maxWidth: '1200px', margin: '0 auto' }}
     >
-      <button className="btn-back" onClick={() => navigate('/student/learn')} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginBottom: '1.5rem' }}>
-        <ArrowLeft size={18} /> Back to Learning
-      </button>
+      <BackButton label="Back to Learning" to="/student/learn" />
 
       <div className="lecture-header mb-8">
         <div style={{ display: 'flex', gap: '10px', marginBottom: '1rem' }}>

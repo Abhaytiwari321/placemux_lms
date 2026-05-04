@@ -4,6 +4,8 @@ import { ArrowLeft, Save, Trash2, Shield, Mail, Hash, Layers } from 'lucide-reac
 import toast from 'react-hot-toast';
 import { motion } from 'framer-motion';
 import { apiFetch } from '../../utils/api';
+import Button from '../../components/ui/Button';
+import BackButton from '../../components/ui/BackButton';
 
 const EditUser = () => {
   const { id } = useParams();
@@ -129,12 +131,14 @@ const EditUser = () => {
       style={{ maxWidth: '800px', margin: '0 auto', padding: '2rem' }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-        <button className="btn-back" onClick={() => navigate('/admin/users')} style={{ background: 'none', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', color: 'var(--text-muted)' }}>
-          <ArrowLeft size={18} /> Back to Users
-        </button>
-        <button className="btn btn-outline text-danger" onClick={handleDelete} style={{ color: '#ef4444', borderColor: '#ef4444' }}>
-          <Trash2 size={18} /> <span>Delete User</span>
-        </button>
+        <BackButton label="Back to Users" to="/admin/users" />
+        <Button 
+          variant="danger" 
+          onClick={handleDelete}
+          icon={Trash2}
+        >
+          Delete User
+        </Button>
       </div>
 
       <div className="card shadow-lg" style={{ padding: '2rem' }}>
@@ -273,12 +277,23 @@ const EditUser = () => {
           </div>
 
           <div style={{ marginTop: '2.5rem', display: 'flex', gap: '1rem' }}>
-            <button type="submit" className="btn btn-primary" disabled={saving} style={{ flex: 1, justifyContent: 'center' }}>
-              <Save size={18} /> {saving ? 'Saving...' : 'Save Changes'}
-            </button>
-            <button type="button" className="btn btn-outline" onClick={() => navigate('/admin/users')} style={{ flex: 1, justifyContent: 'center' }}>
+            <Button 
+              type="submit" 
+              variant="primary" 
+              loading={saving} 
+              icon={Save}
+              className="flex-1"
+            >
+              {saving ? 'Saving...' : 'Save Changes'}
+            </Button>
+            <Button 
+              type="button" 
+              variant="secondary" 
+              onClick={() => navigate('/admin/users')} 
+              className="flex-1"
+            >
               Cancel
-            </button>
+            </Button>
           </div>
         </form>
       </div>

@@ -4,6 +4,7 @@ import {
   Settings, Shield, Bell, Zap, Save, RefreshCw, 
   Globe, Lock, Mail, Server, Database, Key
 } from 'lucide-react';
+import Button from '../../components/ui/Button';
 import './AdminSettings.css';
 
 const AdminSettings = () => {
@@ -43,14 +44,14 @@ const AdminSettings = () => {
       transition={{ duration: 0.4 }}
     >
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '1.5rem' }}>
-        <button 
-          className="btn btn-primary" 
+        <Button 
+          variant="primary" 
           onClick={handleSave}
-          disabled={isSaving}
+          loading={isSaving}
+          icon={Save}
         >
-          {isSaving ? <RefreshCw size={18} className="animate-spin" /> : <Save size={18} />}
-          <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>
-        </button>
+          {isSaving ? 'Saving...' : 'Save Changes'}
+        </Button>
       </div>
 
       <div className="settings-layout">

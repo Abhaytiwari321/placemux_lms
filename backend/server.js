@@ -47,6 +47,8 @@ const resourceRoutes = require("./routes/resourceRoutes");
 const submissionRoutes = require("./routes/submissionRoutes");
 const uploadRoutes = require("./routes/uploadRoutes");
 const batchRoutes = require("./routes/batchRoutes");
+const courseRoutes = require("./routes/courseRoutes");
+const groupTaskRoutes = require("./routes/groupTaskRoutes");
 
 // Public Routes
 app.use("/api/users", userRoutes); // login is inside here, we'll handle it in the router
@@ -58,6 +60,8 @@ app.use("/api/resources", auth, resourceRoutes);
 app.use("/api/submissions", auth, submissionRoutes);
 app.use("/api/upload", auth, uploadRoutes);
 app.use("/api/batches", auth, batchRoutes);
+app.use("/api/courses", auth, courseRoutes);
+app.use("/api/group-tasks", auth, groupTaskRoutes);
 
 // Error handling middleware for multer
 app.use((err, req, res, next) => {

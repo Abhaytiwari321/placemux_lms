@@ -12,7 +12,8 @@ import {
   ChevronDown,
   FileText,
   PlaySquare,
-  Folder
+  Folder,
+  Target
 } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import './DashboardLayout.css';
@@ -47,11 +48,13 @@ const DashboardLayout = ({ role }) => {
       { path: '/instructor', label: 'Dashboard', icon: <LayoutDashboard size={18} />, exact: true },
       { path: '/instructor/students', label: 'Students', icon: <Users size={18} /> },
       { path: '/instructor/assignments', label: 'Assignments', icon: <FileText size={18} /> },
+      { path: '/instructor/group-tasks', label: 'Group Tasks', icon: <Target size={18} /> },
       { path: '/instructor/lectures', label: 'Lectures', icon: <PlaySquare size={18} /> },
     ],
     admin: [
       { path: '/admin', label: 'Dashboard', icon: <LayoutDashboard size={18} />, exact: true },
       { path: '/admin/users', label: 'Manage Users', icon: <Users size={18} /> },
+      { path: '/admin/manage', label: 'Manage Batches & Courses', icon: <Folder size={18} /> },
       { path: '/admin/settings', label: 'Settings', icon: <Settings size={18} /> },
     ]
   };

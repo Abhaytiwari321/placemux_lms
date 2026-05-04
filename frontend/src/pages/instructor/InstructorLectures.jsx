@@ -7,6 +7,9 @@ import {
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { apiFetch } from '../../utils/api';
+import Button from '../../components/ui/Button';
+import SearchInput from '../../components/ui/SearchInput';
+import DeleteConfirmModal from '../../components/ui/DeleteConfirmModal';
 import './InstructorLectures.css';
 
 const InstructorLectures = () => {
@@ -14,6 +17,11 @@ const InstructorLectures = () => {
   const [lectures, setLectures] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+
+  // Delete Modal State
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [lectureToDelete, setLectureToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const fetchLectures = async () => {
     try {
@@ -31,16 +39,25 @@ const InstructorLectures = () => {
     fetchLectures();
   }, []);
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this lecture?")) return;
+  const openDeleteModal = (lecture) => {
+    setLectureToDelete(lecture);
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleDelete = async () => {
+    if (!lectureToDelete) return;
+    setDeleting(true);
     try {
-      const res = await apiFetch(`/lectures/${id}`, { method: 'DELETE' });
+      const res = await apiFetch(`/lectures/${lectureToDelete._id}`, { method: 'DELETE' });
       if (res.ok) {
         toast.success("Lecture deleted");
+        setIsDeleteModalOpen(false);
         fetchLectures();
       }
     } catch (err) {
       toast.error("Delete failed");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -60,25 +77,20 @@ const InstructorLectures = () => {
     >
       <div className="card mb-6" style={{ padding: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', gap: '1rem', flex: 1 }}>
-          <div className="search-box-wrapper" style={{ flex: 1, position: 'relative', maxWidth: '400px' }}>
-            <Search size={18} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-            <input 
-              type="text" 
-              placeholder="Search by title or batch..." 
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="input-field"
-              style={{ paddingLeft: '2.5rem', width: '100%', margin: 0 }}
-            />
-          </div>
-          <button className="btn btn-outline">
-            <Filter size={18} /> <span>Filter</span>
-          </button>
+          <SearchInput 
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onClear={() => setSearchQuery('')}
+            placeholder="Search by title or batch..."
+          />
+          <Button variant="secondary" icon={Filter}>
+            Filter
+          </Button>
         </div>
         
-        <button className="btn btn-primary" onClick={() => navigate('/instructor/lectures/create')}>
-          <Plus size={18} /> <span>Create New Lecture</span>
-        </button>
+        <Button variant="primary" onClick={() => navigate('/instructor/lectures/create')} icon={Plus}>
+          Create New Lecture
+        </Button>
       </div>
 
       <div className="lectures-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))', gap: '1.5rem' }}>
@@ -113,12 +125,10 @@ const InstructorLectures = () => {
             </div>
 
             <div style={{ display: 'flex', gap: '0.75rem', marginTop: 'auto' }}>
-              <button className="btn btn-outline btn-sm" style={{ flex: 1 }} onClick={() => navigate(`/instructor/lectures/edit/${lecture._id}`)}>
-                <Edit2 size={14} /> Edit
-              </button>
-              <button className="btn btn-outline btn-sm text-danger" style={{ color: '#ef4444' }} onClick={() => handleDelete(lecture._id)}>
-                <Trash2 size={14} />
-              </button>
+              <Button variant="secondary" size="sm" style={{ flex: 1 }} onClick={() => navigate(`/instructor/lectures/edit/${lecture._id}`)} icon={Edit2}>
+                Edit
+              </Button>
+              <Button variant="secondary" size="sm" className="text-danger" style={{ color: '#ef4444' }} onClick={() => openDeleteModal(lecture)} icon={Trash2} />
             </div>
           </div>
         ))}
@@ -131,6 +141,15 @@ const InstructorLectures = () => {
           <p>Create your first lecture to get started.</p>
         </div>
       )}
+
+      <DeleteConfirmModal 
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        onConfirm={handleDelete}
+        loading={deleting}
+        title="Delete Lecture"
+        message={`Are you sure you want to delete "${lectureToDelete?.title}"? All associated materials will be removed.`}
+      />
     </motion.div>
   );
 };

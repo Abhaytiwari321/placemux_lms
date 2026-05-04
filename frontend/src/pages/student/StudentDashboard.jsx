@@ -11,18 +11,26 @@ const StudentDashboard = () => {
   const navigate = useNavigate();
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [dbAssignments, setDbAssignments] = useState([]);
+  const [dbGroupTasks, setDbGroupTasks] = useState([]);
 
   useEffect(() => {
-    apiFetch('/assignments')
-      .then(res => res.json())
-      .then(data => setDbAssignments(data))
-      .catch(err => console.error("Error fetching assignments:", err));
+    const fetchData = async () => {
+      try {
+        const [assignRes, groupRes] = await Promise.all([
+          apiFetch('/assignments'),
+          apiFetch('/group-tasks')
+        ]);
+        setDbAssignments(await assignRes.json());
+        setDbGroupTasks(await groupRes.json());
+      } catch (err) {
+        console.error("Error fetching dashboard data:", err);
+      }
+    };
+    fetchData();
   }, []);
 
   const importantLinks = [
     { id: 1, title: 'Report a Bug', icon: <Bug size={18} />, url: 'https://docs.google.com/forms/d/e/1FAIpQLSeqsy79tsfAHampZuWQx1cCRiJCzULw0z4SzJ_D_kpS5wGt4A/viewform?usp=publish-editor', color: '#ef4444' },
-    // { id: 2, title: 'Student Help Center', icon: <HelpCircle size={18} />, url: '#', color: 'var(--primary)' },
-    // { id: 3, title: 'Community Discord', icon: <MessageSquare size={18} />, url: '#', color: '#5865F2' },
   ];
 
   // Calendar logic
@@ -37,21 +45,27 @@ const StudentDashboard = () => {
   const days = Array.from({ length: daysInMonth }, (_, i) => i + 1);
   const padding = Array.from({ length: firstDay }, (_, i) => i);
 
-  const assignmentsEndingThisMonth = dbAssignments.filter(a => {
-    if (!a.endDate) return false;
-    const d = new Date(a.endDate);
+  // Unified deadlines
+  const allDeadlines = [
+    ...dbAssignments.map(a => ({ ...a, type: 'assignment', deadline: a.endDate })),
+    ...dbGroupTasks.map(gt => ({ ...gt, type: 'group-task', deadline: gt.endDate }))
+  ];
+
+  const deadlinesThisMonth = allDeadlines.filter(item => {
+    if (!item.deadline) return false;
+    const d = new Date(item.deadline);
     return d.getMonth() === month && d.getFullYear() === year;
   });
 
-  const [selectedDayAssignments, setSelectedDayAssignments] = useState([]);
+  const [selectedDayDeadlines, setSelectedDayDeadlines] = useState([]);
 
   const handleDateClick = (day) => {
-    const assignments = assignmentsEndingThisMonth.filter(a => {
-      const d = new Date(a.endDate);
+    const deadlines = deadlinesThisMonth.filter(item => {
+      const d = new Date(item.deadline);
       return d.getDate() === day;
     });
 
-    setSelectedDayAssignments(assignments);
+    setSelectedDayDeadlines(deadlines);
   };
 
   const nextMonth = () => {
@@ -127,22 +141,30 @@ const StudentDashboard = () => {
           <div className="card upcoming-deadlines">
             <h2 className="section-title mb-4">Upcoming Deadlines</h2>
             <div className="deadlines-list">
-              {assignmentsEndingThisMonth.slice(0, 3).map((assignment, i) => (
+              {deadlinesThisMonth.slice(0, 5).sort((a,b) => new Date(a.deadline) - new Date(b.deadline)).map((item, i) => (
                 <div key={i} className="deadline-item">
                   <div className="deadline-date-box">
-                    <span className="deadline-month">{new Date(assignment.endDate).toLocaleString('default', { month: 'short' })}</span>
-                    <span className="deadline-day">{new Date(assignment.endDate).getDate()}</span>
+                    <span className="deadline-month">{new Date(item.deadline).toLocaleString('default', { month: 'short' })}</span>
+                    <span className="deadline-day">{new Date(item.deadline).getDate()}</span>
                   </div>
                   <div className="deadline-info">
-                    <h4>{assignment.title}</h4>
-                    <p>Assignment</p>
+                    <h4>{item.title}</h4>
+                    <p style={{ 
+                      color: item.type === 'assignment' ? '#f59e0b' : '#10b981',
+                      fontWeight: 700,
+                      fontSize: '11px',
+                      textTransform: 'uppercase'
+                    }}>{item.type.replace('-', ' ')}</p>
                   </div>
-                  <button className="btn btn-outline btn-sm" onClick={() => navigate(`/student/assignments/${assignment._id}`, { state: { assignment } })}>
+                  <button 
+                    className="btn btn-outline btn-sm" 
+                    onClick={() => navigate(item.type === 'assignment' ? `/student/assignments/${item._id}` : `/student/group-tasks/${item._id}`, { state: item.type === 'assignment' ? { assignment: item } : {} })}
+                  >
                     View
                   </button>
                 </div>
               ))}
-              {assignmentsEndingThisMonth.length === 0 && (
+              {deadlinesThisMonth.length === 0 && (
                 <div className="empty-state-mini">
                   <p>No upcoming deadlines this month. Relax!</p>
                 </div>
@@ -178,24 +200,26 @@ const StudentDashboard = () => {
                 {padding.map((_, i) => <div key={`pad-${i}`} className="day-cell empty"></div>)}
 
                 {days.map(day => {
-                  const hasAssignment = assignmentsEndingThisMonth.some(a => new Date(a.endDate).getDate() === day);
+                  const hasEvent = deadlinesThisMonth.some(item => new Date(item.deadline).getDate() === day);
                   const isToday = day === new Date().getDate() && month === new Date().getMonth() && year === new Date().getFullYear();
+                  const dayDeadlines = deadlinesThisMonth.filter(item => new Date(item.deadline).getDate() === day);
+                  const hasGroupTask = dayDeadlines.some(d => d.type === 'group-task');
 
                   return (
                     <div
                       key={day}
-                      className={`day-cell ${hasAssignment ? 'has-event' : ''} ${isToday ? 'today' : ''}`}
+                      className={`day-cell ${hasEvent ? 'has-event' : ''} ${isToday ? 'today' : ''}`}
                       onClick={() => handleDateClick(day)}
                     >
                       <span>{day}</span>
-                      {hasAssignment && <div className="event-indicator"></div>}
+                      {hasEvent && <div className="event-indicator" style={{ backgroundColor: hasGroupTask ? '#10b981' : 'var(--primary)' }}></div>}
                     </div>
                   );
                 })}
               </div>
             </div>
 
-            {selectedDayAssignments.length > 0 && (
+            {selectedDayDeadlines.length > 0 && (
               <motion.div
                 className="day-assignments-overlay"
                 initial={{ opacity: 0, height: 0 }}
@@ -204,13 +228,13 @@ const StudentDashboard = () => {
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                   <h4 style={{ fontSize: '13px', fontWeight: 700 }}>Deadlines for this day:</h4>
-                  <button onClick={() => setSelectedDayAssignments([])} style={{ background: 'none', border: 'none', fontSize: '12px', color: 'var(--text-muted)', cursor: 'pointer' }}>Close</button>
+                  <button onClick={() => setSelectedDayDeadlines([])} style={{ background: 'none', border: 'none', fontSize: '12px', color: 'var(--text-muted)', cursor: 'pointer' }}>Close</button>
                 </div>
-                {selectedDayAssignments.map(a => (
+                {selectedDayDeadlines.map(item => (
                   <div
-                    key={a._id}
+                    key={item._id}
                     className="day-assignment-item"
-                    onClick={() => navigate(`/student/assignments/${a._id}`, { state: { assignment: a } })}
+                    onClick={() => navigate(item.type === 'assignment' ? `/student/assignments/${item._id}` : `/student/group-tasks/${item._id}`, { state: item.type === 'assignment' ? { assignment: item } : {} })}
                     style={{
                       display: 'flex',
                       alignItems: 'center',
@@ -223,10 +247,13 @@ const StudentDashboard = () => {
                       border: '1px solid transparent',
                       transition: '0.2s'
                     }}
-                    onMouseOver={(e) => e.currentTarget.style.borderColor = 'var(--primary)'}
+                    onMouseOver={(e) => e.currentTarget.style.borderColor = item.type === 'assignment' ? '#f59e0b' : '#10b981'}
                     onMouseOut={(e) => e.currentTarget.style.borderColor = 'transparent'}
                   >
-                    <span style={{ fontSize: '12px', fontWeight: 600 }}>{a.title}</span>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '12px', fontWeight: 600 }}>{item.title}</span>
+                      <span style={{ fontSize: '10px', color: item.type === 'assignment' ? '#f59e0b' : '#10b981', fontWeight: 700 }}>{item.type.toUpperCase()}</span>
+                    </div>
                     <ArrowRight size={14} color="var(--primary)" />
                   </div>
                 ))}

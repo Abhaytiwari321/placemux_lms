@@ -28,13 +28,21 @@ import CreateAssignment from "./pages/instructor/CreateAssignment";
 import EditAssignment from "./pages/instructor/EditAssignment";
 import ViewSubmissions from "./pages/instructor/ViewSubmissions";
 import InstructorProfile from "./pages/instructor/InstructorProfile";
+import CreateGroupTask from "./pages/instructor/CreateGroupTask";
+import EditGroupTask from "./pages/instructor/EditGroupTask";
+import ViewGroupTaskSubmissions from "./pages/instructor/ViewGroupTaskSubmissions";
 
 // Admin Pages
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
 import EditUser from "./pages/admin/EditUser";
+import AdminManage from "./pages/admin/AdminManage";
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminProfile from "./pages/admin/AdminProfile";
+
+// Shared Pages
+import GroupTasks from "./pages/shared/GroupTasks";
+import GroupTaskDetail from "./pages/shared/GroupTaskDetail";
 
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const { user } = useAuth();
@@ -80,6 +88,7 @@ function App() {
           >
             <Route index element={<StudentDashboard />} />
             <Route path="learn" element={<StudentLearn />} />
+            <Route path="group-tasks/:id" element={<GroupTaskDetail />} />
             <Route path="assignments" element={<StudentAssignments />} />
             <Route path="assignments/:id" element={<StudentAssignmentView />} />
             <Route path="lectures/:id" element={<StudentLectureView />} />
@@ -98,6 +107,11 @@ function App() {
             <Route index element={<InstructorDashboard />} />
             <Route path="students" element={<InstructorStudents />} />
             <Route path="assignments" element={<InstructorAssignments />} />
+            <Route path="group-tasks" element={<GroupTasks />} />
+            <Route path="group-tasks/:id" element={<GroupTaskDetail />} />
+            <Route path="group-tasks/:id/submissions" element={<ViewGroupTaskSubmissions />} />
+            <Route path="group-tasks/edit/:id" element={<EditGroupTask />} />
+            <Route path="create-group-task" element={<CreateGroupTask />} />
             <Route path="assignments/create" element={<CreateAssignment />} />
             <Route path="assignments/edit/:id" element={<EditAssignment />} />
             <Route path="assignments/view/:id" element={<StudentAssignmentView />} />
@@ -120,6 +134,7 @@ function App() {
             <Route index element={<AdminDashboard />} />
             <Route path="users" element={<AdminUsers />} />
             <Route path="users/edit/:id" element={<EditUser />} />
+            <Route path="manage" element={<AdminManage />} />
             <Route path="settings" element={<AdminSettings />} />
             <Route path="profile" element={<AdminProfile />} />
           </Route>

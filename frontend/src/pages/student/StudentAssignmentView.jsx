@@ -8,6 +8,8 @@ import {
 import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { apiFetch } from '../../utils/api';
+import Button from '../../components/ui/Button';
+import BackButton from '../../components/ui/BackButton';
 import '../instructor/CreateAssignment.css';
 
 const getDownloadUrl = (url) => {
@@ -84,9 +86,9 @@ const StudentAssignmentView = () => {
         <AlertCircle size={48} className="text-danger mb-4" />
         <h3>Error</h3>
         <p>{error || "Assignment could not be found."}</p>
-        <button className="btn btn-outline mt-4" onClick={() => navigate('/student/assignments')}>
-          <ArrowLeft size={16} /> Back to Assignments
-        </button>
+        <Button variant="secondary" className="mt-4" onClick={() => navigate('/student/assignments')} icon={ArrowLeft}>
+          Back to Assignments
+        </Button>
       </div>
     );
   }
@@ -231,13 +233,7 @@ const StudentAssignmentView = () => {
     >
       {/* Header */}
       <div className="create-assignment-header">
-        <button
-          className="btn-back"
-          onClick={() => navigate('/student/learn')}
-        >
-          <ArrowLeft size={20} />
-          Back to Learn
-        </button>
+        <BackButton label="Back to Learn" to="/student/learn" />
         <h1 className="page-title">{assignment.title}</h1>
         <p className="page-subtitle">
           {assignment.batch} • {hasSubmitted ? 'Submitted' : 'Pending Submission'}
@@ -404,14 +400,15 @@ const StudentAssignmentView = () => {
               ))}
 
               <div className="form-actions" style={{ marginTop: '1rem', borderTop: 'none', padding: 0 }}>
-                <button
-                  className={`btn btn-large ${isSubmitEnabled ? 'btn-primary' : 'btn-outline'}`}
-                  disabled={!isSubmitEnabled || submitting || uploadingFile}
+                <Button
+                  variant={isSubmitEnabled ? 'primary' : 'secondary'}
+                  disabled={!isSubmitEnabled}
+                  loading={submitting}
                   onClick={handleSubmit}
-                  style={{ width: '100%' }}
+                  className="w-full"
                 >
-                  {submitting ? 'Submitting...' : 'Submit Assignment'}
-                </button>
+                  Submit Assignment
+                </Button>
               </div>
             </div>
           </div>
@@ -479,9 +476,15 @@ const StudentAssignmentView = () => {
               </div>
             </div>
 
-            <button className="btn btn-outline mt-6" style={{ margin: '1.5rem auto 0' }} onClick={() => navigate('/student/learn')}>
+            <Button 
+              variant="secondary" 
+              className="mt-6" 
+              style={{ margin: '1.5rem auto 0' }} 
+              onClick={() => navigate('/student/learn')}
+              icon={ArrowLeft}
+            >
               Back to Learn
-            </button>
+            </Button>
           </div>
         )}
       </div>

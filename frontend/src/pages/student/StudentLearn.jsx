@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, PlayCircle, FileText, Link as LinkIcon, Filter, ArrowRight, Video, Star } from 'lucide-react';
+import { Search, PlayCircle, FileText, Link as LinkIcon, Filter, ArrowRight, Video, Star, Target } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { apiFetch } from '../../utils/api';
 import './StudentLearn.css';
@@ -13,22 +13,25 @@ const StudentLearn = () => {
   const [dbAssignments, setDbAssignments] = useState([]);
   const [dbLectures, setDbLectures] = useState([]);
   const [dbResources, setDbResources] = useState([]);
+  const [dbGroupTasks, setDbGroupTasks] = useState([]);
   const [submissions, setSubmissions] = useState([]);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [assignRes, lectRes, resRes, subRes] = await Promise.all([
+        const [assignRes, lectRes, resRes, subRes, groupRes] = await Promise.all([
           apiFetch('/assignments'),
           apiFetch('/lectures'),
           apiFetch('/resources'),
-          apiFetch(`/submissions/student/${user?._id}`)
+          apiFetch(`/submissions/student/${user?._id}`),
+          apiFetch('/group-tasks')
         ]);
 
         setDbAssignments(await assignRes.json());
         setDbLectures(await lectRes.json());
         setDbResources(await resRes.json());
         setSubmissions(await subRes.json());
+        setDbGroupTasks(await groupRes.json());
       } catch (err) {
         console.error("Error fetching content:", err);
       }
@@ -56,7 +59,8 @@ const StudentLearn = () => {
     ...dbLectures
       .filter(l => l.publishToAll || (l.batches && l.batches.includes(user?.batch)))
       .map(l => ({ ...l, type: 'lecture', date: l.openDate || l.createdAt, tags: [] })),
-    ...dbResources.map(r => ({ ...r, type: 'resource', date: r.createdAt, tags: ['Reading', 'Material'] }))
+    ...dbResources.map(r => ({ ...r, type: 'resource', date: r.createdAt, tags: ['Reading', 'Material'] })),
+    ...dbGroupTasks.map(gt => ({ ...gt, type: 'group-task', date: gt.startDate, tags: ['Group', 'Collaborative'] }))
   ].sort((a, b) => new Date(b.date) - new Date(a.date));
 
   const filteredContent = allContent.filter(item => {
@@ -74,6 +78,7 @@ const StudentLearn = () => {
       case 'lecture': return <Video size={24} />;
       case 'assignment': return <FileText size={24} />;
       case 'resource': return <LinkIcon size={24} />;
+      case 'group-task': return <Target size={24} />;
       default: return <FileText size={24} />;
     }
   };
@@ -147,7 +152,7 @@ const StudentLearn = () => {
 
               <div className="card-main-info">
                 <div className="card-tags-row">
-                  <span className={`badge ${item.type === 'lecture' ? 'badge-primary' : item.type === 'assignment' ? 'badge-warning' : 'badge-success'}`}>
+                  <span className={`badge ${item.type === 'lecture' ? 'badge-primary' : item.type === 'assignment' ? 'badge-warning' : item.type === 'group-task' ? 'badge-group' : 'badge-success'}`}>
                     {item.type.charAt(0).toUpperCase() + item.type.slice(1)}
                   </span>
                   <span className="card-date">{new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
@@ -190,6 +195,8 @@ const StudentLearn = () => {
                   onClick={() => {
                     if (item.type === 'assignment') {
                       navigate(`/student/assignments/${item._id}`, { state: { assignment: item } });
+                    } else if (item.type === 'group-task') {
+                      navigate(`/student/group-tasks/${item._id}`);
                     } else if (item.type === 'lecture') {
                       const openDate = new Date(item.openDate || item.date);
                       const now = new Date();

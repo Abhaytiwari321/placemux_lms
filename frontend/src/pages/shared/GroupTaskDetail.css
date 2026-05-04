@@ -1,0 +1,520 @@
+.group-task-detail-page {
+  padding: 2rem;
+  max-width: 1300px;
+  margin: 0 auto;
+}
+
+/* Premium Header Styling */
+.task-view-header {
+  margin-bottom: 2.5rem;
+  background: var(--bg-card);
+  padding: 2rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.header-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.title-section {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.task-title {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 0;
+  letter-spacing: -1px;
+}
+
+.group-name-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 6px 12px;
+  background: var(--primary-50);
+  color: var(--primary);
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid var(--primary-100);
+}
+
+.task-meta-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.meta-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 4px 12px;
+  background: var(--bg-hover);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.meta-pill .label {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.meta-pill .value {
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.meta-pill.active {
+  color: var(--success);
+  background: rgba(34, 197, 94, 0.1);
+}
+
+.meta-pill.expired {
+  color: var(--danger);
+  background: rgba(239, 68, 68, 0.1);
+}
+
+/* Layout Grid */
+.task-view-grid {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 2rem;
+}
+
+.task-section-card {
+  padding: 2rem;
+  margin-bottom: 2rem;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  color: var(--primary);
+}
+
+.section-header h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.subset-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Resources */
+.resource-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.resource-download-btn {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--bg-hover);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  border: 1px solid var(--border-color);
+  transition: var(--transition);
+}
+
+.resource-download-btn:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.resource-download-btn .res-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.res-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.res-action {
+  font-size: 11px;
+  color: var(--primary);
+}
+
+/* Premium Table */
+.submissions-premium-table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+}
+
+.submissions-premium-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.submissions-premium-table th {
+  background: var(--bg-hover);
+  padding: 1rem;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.submissions-premium-table td {
+  padding: 1.5rem 1rem;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: top;
+}
+
+.student-profile-mini {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.avatar-sm {
+  width: 32px;
+  height: 32px;
+  background: var(--primary-50);
+  color: var(--primary);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.submission-work-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.work-item {
+  font-size: 13px;
+}
+
+.w-label {
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-right: 4px;
+}
+
+.w-link {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.w-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--success);
+  background: rgba(34, 197, 94, 0.1);
+  padding: 4px 8px;
+  border-radius: 4px;
+  text-decoration: none;
+}
+
+/* Grading UI */
+.grading-action-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 200px;
+}
+
+.grading-inputs {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.grade-select {
+  padding: 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  font-size: 13px;
+  background: var(--bg-card);
+}
+
+.feedback-textarea {
+  width: 100%;
+  height: 60px;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  font-size: 12px;
+  resize: none;
+  background: var(--bg-card);
+}
+
+.graded-badge {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--success);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Student Side Submission View */
+.submission-view-card {
+  background: rgba(34, 197, 94, 0.02);
+  border-color: var(--success);
+}
+
+.submission-content-grid {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 2rem;
+}
+
+.ans-item {
+  margin-bottom: 1.5rem;
+}
+
+.ans-item label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.ans-file-link, .ans-text-link {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.grading-feedback-box {
+  background: var(--bg-card);
+  padding: 1.5rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+}
+
+.grade-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.grade-header h3 {
+  font-size: 18px;
+  font-weight: 800;
+  margin: 0;
+}
+
+.f-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* Sidebar Cards */
+.side-card {
+  padding: 1.5rem;
+}
+
+.side-card .card-header {
+  border-bottom: none;
+  margin-bottom: 1rem;
+  padding-bottom: 0;
+  color: var(--primary);
+}
+
+.timeline-vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-left: 0.5rem;
+}
+
+.time-point {
+  display: flex;
+  gap: 1rem;
+  position: relative;
+}
+
+.time-point .point {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--border-color);
+  margin-top: 5px;
+  z-index: 2;
+}
+
+.time-point .point.active {
+  background: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-50);
+}
+
+.time-point .point.danger {
+  background: var(--danger);
+}
+
+.time-point::after {
+  content: '';
+  position: absolute;
+  left: 4.5px;
+  top: 15px;
+  width: 1px;
+  height: calc(100% + 5px);
+  background: var(--border-color);
+}
+
+.time-point:last-child::after {
+  display: none;
+}
+
+.t-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.t-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.t-val {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+/* Submission Form Small */
+.form-group-sm {
+  margin-bottom: 1rem;
+}
+
+.form-group-sm label {
+  font-size: 12px;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.input-sm {
+  width: 100%;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-hover);
+  font-size: 13px;
+}
+
+.mini-upload-zone label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px dashed var(--border-color);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.student-pill-removable {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: var(--bg-hover);
+  border-radius: 6px;
+  font-size: 13px;
+  margin-bottom: 6px;
+  border: 1px solid var(--border-color);
+}
+
+.student-pill-removable button {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+.student-pill-removable button:hover {
+  background: var(--danger-light);
+  color: var(--danger);
+}
+
+.add-student-results {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.add-student-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.add-student-row:hover {
+  background: var(--primary-50);
+  color: var(--primary);
+}
+
+@media (max-width: 1100px) {
+  .task-view-grid {
+    grid-template-columns: 1fr;
+  }
+  .submission-content-grid {
+    grid-template-columns: 1fr;
+  }
+}

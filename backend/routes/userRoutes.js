@@ -6,11 +6,12 @@ const auth = require('../middleware/auth');
 // Public Routes
 router.post('/login', userController.loginUser);
 
-// Protected Routes (Admin/Self)
+// Protected Routes
 router.post('/', auth, userController.createUser);
-router.put('/:id', auth, userController.updateUser);
-router.get('/:id', auth, userController.getUserById);
 router.get('/', auth, userController.getAllUsers);
+router.get('/batch/:batch', auth, userController.getStudentsByBatch);
+router.get('/:id', auth, userController.getUserById);
+router.put('/:id', auth, userController.updateUser);
 router.put('/:id/toggle-status', auth, userController.toggleUserStatus);
 router.delete('/:id', auth, userController.deleteUser);
 

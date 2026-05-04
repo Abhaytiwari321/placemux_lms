@@ -18,6 +18,9 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { apiFetch } from "../../utils/api";
+import Button from "../../components/ui/Button";
+import SearchInput from "../../components/ui/SearchInput";
+import DeleteConfirmModal from "../../components/ui/DeleteConfirmModal";
 import "./InstructorAssignments.css";
 
 const InstructorAssignments = () => {
@@ -27,6 +30,11 @@ const InstructorAssignments = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterBatch, setFilterBatch] = useState("All");
   const [batches, setBatches] = useState(["All"]);
+
+  // Delete Modal State
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     fetchAssignments();
@@ -55,18 +63,26 @@ const InstructorAssignments = () => {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (window.confirm("Are you sure you want to delete this assignment?")) {
-      try {
-        const res = await apiFetch(`/assignments/${id}`, {
-          method: "DELETE",
-        });
-        if (res.ok) {
-          setAssignments(assignments.filter((a) => a._id !== id));
-        }
-      } catch (err) {
-        alert("Error deleting assignment");
+  const openDeleteModal = (assignment) => {
+    setItemToDelete(assignment);
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleDelete = async () => {
+    if (!itemToDelete) return;
+    setDeleting(true);
+    try {
+      const res = await apiFetch(`/assignments/${itemToDelete._id}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        setAssignments(assignments.filter((a) => a._id !== itemToDelete._id));
+        setIsDeleteModalOpen(false);
       }
+    } catch (err) {
+      alert("Error deleting assignment");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -87,15 +103,12 @@ const InstructorAssignments = () => {
     >
       <div className="card filter-bar mb-6" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1rem' }}>
         <div style={{ display: 'flex', gap: '1rem', flex: 1 }}>
-          <div className="search-box">
-            <Search size={18} className="search-icon" />
-            <input
-              type="text"
-              placeholder="Search assignments..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-          </div>
+          <SearchInput 
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            onClear={() => setSearchTerm('')}
+            placeholder="Search assignments..."
+          />
 
           <div className="filter-group">
             <div className="filter-item">
@@ -114,13 +127,14 @@ const InstructorAssignments = () => {
           </div>
         </div>
         
-        <button
-          className="btn btn-primary"
+        <Button
+          variant="primary"
           onClick={() => navigate("/instructor/assignments/create")}
           style={{ whiteSpace: 'nowrap' }}
+          icon={Plus}
         >
-          <Plus size={18} /> Create Assignment
-        </button>
+          Create Assignment
+        </Button>
       </div>
 
       {loading ? (
@@ -155,7 +169,7 @@ const InstructorAssignments = () => {
                   </button>
                   <button
                     className="icon-btn-sm"
-                    onClick={() => handleDelete(assignment._id)}
+                    onClick={() => openDeleteModal(assignment)}
                     title="Delete"
                   >
                     <Trash2 size={16} />
@@ -179,12 +193,14 @@ const InstructorAssignments = () => {
               </div>
 
               <div className="assignment-card-footer">
-                <button
-                  className="btn btn-ghost btn-sm w-full"
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-full"
                   onClick={() => navigate(`/instructor/assignments/${assignment._id}/submissions`)}
                 >
                   View Submissions <ChevronRight size={14} />
-                </button>
+                </Button>
               </div>
             </motion.div>
           ))}
@@ -196,14 +212,25 @@ const InstructorAssignments = () => {
           </div>
           <h3>No assignments found</h3>
           <p>You haven't created any assignments for this batch yet.</p>
-          <button
-            className="btn btn-primary mt-4"
+          <Button
+            variant="primary"
+            className="mt-4"
             onClick={() => navigate("/instructor/assignments/create")}
+            icon={Plus}
           >
             Create Your First Assignment
-          </button>
+          </Button>
         </div>
       )}
+
+      <DeleteConfirmModal 
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        onConfirm={handleDelete}
+        loading={deleting}
+        title="Delete Assignment"
+        message={`Are you sure you want to delete "${itemToDelete?.title}"? This will remove all student submissions for this assignment.`}
+      />
     </motion.div>
   );
 };

@@ -6,6 +6,8 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { apiFetch } from '../../utils/api';
+import Button from '../../components/ui/Button';
+import SearchInput from '../../components/ui/SearchInput';
 import './InstructorStudents.css';
 
 const InstructorStudents = () => {
@@ -18,7 +20,6 @@ const InstructorStudents = () => {
   
   const [batches, setBatches] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
 
@@ -49,30 +50,6 @@ const InstructorStudents = () => {
     fetchBatches();
   }, []);
 
-  const handleSaveStudent = async (e) => {
-    e.preventDefault();
-    const formData = new FormData(e.target);
-    const data = Object.fromEntries(formData.entries());
-    
-    try {
-      const res = await apiFetch('/users', {
-        method: 'POST',
-        body: JSON.stringify({ ...data, role: 'student' })
-      });
-
-      if (res.ok) {
-        toast.success("Student created successfully");
-        fetchStudents();
-        setShowModal(false);
-      } else {
-        const error = await res.json();
-        toast.error(error.message || "Failed to create student");
-      }
-    } catch (err) {
-      console.error(err);
-      toast.error("Error creating student");
-    }
-  };
 
   const handleViewDetail = (student) => {
     setSelectedStudent(student);
@@ -107,16 +84,12 @@ const InstructorStudents = () => {
       {/* Filter Bar */}
       <div className="card filter-bar-card mb-6" style={{ marginTop: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div className="filter-group" style={{ display: 'flex', gap: '1rem', flex: 1 }}>
-          <div className="search-input-wrapper">
-            <Search size={18} className="search-icon" />
-            <input 
-              type="text" 
-              className="search-input-field" 
-              placeholder="Search students by name, code or email..." 
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
+          <SearchInput 
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onClear={() => setSearchQuery('')}
+            placeholder="Search students..."
+          />
           
           <select 
             className="filter-select"
@@ -139,12 +112,9 @@ const InstructorStudents = () => {
         </div>
         
         <div style={{ display: 'flex', gap: '0.75rem' }}>
-          <button className="btn btn-outline filter-btn-right" onClick={() => alert("Exporting data...")}>
-            <Download size={18} /> Export <ChevronDown size={14} style={{ marginLeft: '4px' }} />
-          </button>
-          <button className="btn btn-primary" onClick={() => setShowModal(true)}>
-            <Plus size={18} /> Add New Student
-          </button>
+          <Button variant="secondary" onClick={() => alert("Exporting data...")} icon={Download}>
+            Export <ChevronDown size={14} />
+          </Button>
         </div>
       </div>
 
@@ -249,12 +219,8 @@ const InstructorStudents = () => {
                     <td className="date-cell">{new Date(student.createdAt).toLocaleDateString()}</td>
                     <td>
                       <div className="actions-flex">
-                        <button className="icon-btn-border" onClick={() => handleViewDetail(student)}>
-                          <Eye size={16} />
-                        </button>
-                        <button className="icon-btn-border" onClick={() => alert(`Opening actions menu for ${student.name}`)}>
-                          <MoreVertical size={16} />
-                        </button>
+                        <Button variant="ghost" size="sm" onClick={() => handleViewDetail(student)} icon={Eye} />
+                        <Button variant="ghost" size="sm" onClick={() => alert(`Opening actions menu for ${student.name}`)} icon={MoreVertical} />
                       </div>
                     </td>
                   </tr>
@@ -326,49 +292,6 @@ const InstructorStudents = () => {
         </div>
       </div>
 
-      {/* Create Student Modal */}
-      {showModal && (
-        <div className="modal-overlay" style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div className="card shadow-lg" style={{ width: '450px', padding: '1.5rem', backgroundColor: 'var(--bg-card)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.75rem' }}>
-              <h2 style={{ fontSize: '1.25rem', fontWeight: 700, margin: 0 }}>Register New Student</h2>
-              <button onClick={() => setShowModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}><X size={24} /></button>
-            </div>
-            
-            <form onSubmit={handleSaveStudent}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>Student Full Name *</label>
-                  <input type="text" name="name" className="filter-select" style={{ width: '100%', height: '42px' }} required placeholder="e.g. Rahul Kumar" />
-                </div>
-                
-                <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>Email Address *</label>
-                  <input type="email" name="email" className="filter-select" style={{ width: '100%', height: '42px' }} required placeholder="rahul@example.com" />
-                </div>
-
-                <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>Password *</label>
-                  <input type="password" name="password" className="filter-select" style={{ width: '100%', height: '42px' }} required placeholder="••••••••" />
-                </div>
-
-                <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>Batch Assignment *</label>
-                  <select name="batch" className="filter-select" style={{ width: '100%', height: '42px' }} required>
-                    <option value="">Select a Batch</option>
-                    {batches.map(b => <option key={b} value={b}>{b}</option>)}
-                  </select>
-                </div>
-              </div>
-
-              <div style={{ marginTop: '2rem', display: 'flex', gap: '1rem' }}>
-                <button type="button" className="btn btn-outline" style={{ flex: 1 }} onClick={() => setShowModal(false)}>Cancel</button>
-                <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>Register Student</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
 
       {/* Detail View Modal */}
       {showDetailModal && selectedStudent && (
@@ -415,7 +338,7 @@ const InstructorStudents = () => {
               </div>
             </div>
 
-            <button className="btn btn-primary w-full" onClick={() => setShowDetailModal(false)}>Close Profile</button>
+            <Button variant="primary" className="w-full" onClick={() => setShowDetailModal(false)}>Close Profile</Button>
           </div>
         </div>
       )}
@@ -423,7 +346,7 @@ const InstructorStudents = () => {
       {/* Tip Box */}
       <div className="tip-box">
         <Info size={18} className="tip-icon" />
-        <span className="tip-text"><strong>Tip:</strong> You can activate, deactivate or update student details anytime.</span>
+        <span className="tip-text"><strong>Tip:</strong> You can view detailed profiles and export student lists for your batches.</span>
       </div>
     </div>
   );

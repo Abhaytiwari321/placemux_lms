@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { motion } from 'framer-motion';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { apiFetch } from '../../utils/api';
+import Button from '../../components/ui/Button';
 import './AdminUsers.css';
 
 const AdminUsers = () => {
@@ -13,22 +14,23 @@ const AdminUsers = () => {
   const [showModal, setShowModal] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [batchFilter, setBatchFilter] = useState('');
 
   const [usersList, setUsersList] = useState([]);
   const [batches, setBatches] = useState([]);
   const [creationPermissions, setCreationPermissions] = useState({
-    publishAssignments: true,
-    publishLectures: true,
-    publishResources: true,
     viewStudents: true
   });
+  const [courses, setCourses] = useState([]);
+  const [selectedBatchForCreate, setSelectedBatchForCreate] = useState('');
 
-  const courses = [
-    { name: 'AI/ML', code: 'AIML' },
-    { name: 'Data Analytics', code: 'DA' },
-    { name: 'MERN', code: 'MERN' },
-    { name: 'Android/IOS', code: 'ANIOS' }
-  ];
+  // Remove hardcoded courses array since we fetch it now
+  // const courses = [
+  //   { name: 'AI/ML', code: 'AIML' },
+  //   { name: 'Data Analytics', code: 'DA' },
+  //   { name: 'MERN', code: 'MERN' },
+  //   { name: 'Android/IOS', code: 'ANIOS' }
+  // ];
 
   const fetchUsers = async () => {
     try {
@@ -40,11 +42,16 @@ const AdminUsers = () => {
     }
   };
 
-  const fetchBatches = async () => {
+  const fetchBatchesAndCourses = async () => {
     try {
-      const res = await apiFetch('/batches');
-      const data = await res.json();
-      setBatches(data);
+      const [batchesRes, coursesRes] = await Promise.all([
+        apiFetch('/batches'),
+        apiFetch('/courses')
+      ]);
+      const batchesData = await batchesRes.json();
+      const coursesData = await coursesRes.json();
+      setBatches(batchesData);
+      setCourses(coursesData);
     } catch (err) {
       console.error(err);
     }
@@ -52,14 +59,15 @@ const AdminUsers = () => {
 
   useEffect(() => {
     fetchUsers();
-    fetchBatches();
+    fetchBatchesAndCourses();
   }, []);
 
   const filteredUsers = usersList.filter(u => {
     const matchesTab = u.role === activeTab;
     const matchesSearch = u.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       u.email.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesTab && matchesSearch;
+    const matchesBatch = batchFilter ? u.batch === batchFilter : true;
+    return matchesTab && matchesSearch && matchesBatch;
   });
 
   const handleToggleStatus = async (userId) => {
@@ -179,15 +187,27 @@ const AdminUsers = () => {
                 </button>
               ))}
             </div>
+
+            {activeTab === 'student' && (
+              <select 
+                className="input-field" 
+                style={{ width: '150px', padding: '6px 12px', height: '38px', fontSize: '13px' }}
+                value={batchFilter}
+                onChange={e => setBatchFilter(e.target.value)}
+              >
+                <option value="">All Batches</option>
+                {batches.map(b => (
+                  <option key={b._id} value={b.name}>{b.name}</option>
+                ))}
+              </select>
+            )}
           </div>
 
           <div className="admin-table-actions">
-            <button className="btn btn-outline btn-icon-only">
-              <Filter size={18} />
-            </button>
-            <button className="btn btn-primary" onClick={handleCreate}>
-              <Plus size={18} /> <span>Add New User</span>
-            </button>
+            <Button variant="secondary" size="sm" icon={Filter} />
+            <Button icon={Plus} onClick={handleCreate}>
+              Add New User
+            </Button>
           </div>
         </div>
 
@@ -246,12 +266,10 @@ const AdminUsers = () => {
                     </td>
                     <td style={{ textAlign: 'right' }}>
                       <div className="action-buttons-right">
-                        <button className="btn btn-ghost btn-sm" onClick={() => handleEdit(user)}>
-                          <Edit2 size={16} /> Edit
-                        </button>
-                        <button className="btn btn-ghost btn-sm text-danger" onClick={() => handleDeleteUser(user._id)} style={{ color: '#ef4444' }}>
-                          <Trash2 size={16} />
-                        </button>
+                        <Button variant="ghost" size="sm" onClick={() => handleEdit(user)} icon={Edit2}>
+                          Edit
+                        </Button>
+                        <Button variant="ghost" size="sm" onClick={() => handleDeleteUser(user._id)} icon={Trash2} className="text-danger" style={{ color: '#ef4444' }} />
                       </div>
                     </td>
                   </tr>
@@ -282,6 +300,36 @@ const AdminUsers = () => {
 
             <form onSubmit={handleSaveUser}>
               <div className="modal-body">
+                 {activeTab === 'student' && (
+                  <div className="grid-2">
+                    <div className="input-group">
+                      <label className="input-label">Batch *</label>
+                      <select 
+                        name="batch" 
+                        className="input-field" 
+                        required 
+                        value={selectedBatchForCreate}
+                        onChange={(e) => {
+                          setSelectedBatchForCreate(e.target.value);
+                        }}
+                      >
+                        <option value="">Select Batch</option>
+                        {batches.map(b => <option key={b._id} value={b.name}>{b.name}</option>)}
+                      </select>
+                    </div>
+                    <div className="input-group">
+                      <label className="input-label">Course *</label>
+                      <select name="course" className="input-field" required>
+                        <option value="">Select Course</option>
+                        {(batches.find(b => b.name === selectedBatchForCreate)?.courses || []).map(code => {
+                          const c = courses.find(course => course.code === code);
+                          return <option key={code} value={code}>{c ? c.name : code}</option>
+                        })}
+                      </select>
+                    </div>
+                  </div>
+                )}
+
                 <div className="input-group">
                   <label className="input-label">Full Name *</label>
                   <input type="text" name="name" className="input-field" required placeholder="John Doe" />
@@ -313,25 +361,6 @@ const AdminUsers = () => {
                   <label className="input-label">Address</label>
                   <textarea name="address" className="input-field" placeholder="Full residential address" style={{ height: '60px', resize: 'none' }}></textarea>
                 </div>
-
-                {activeTab === 'student' && (
-                  <div className="grid-2">
-                    <div className="input-group">
-                      <label className="input-label">Batch *</label>
-                      <select name="batch" className="input-field" required>
-                        <option value="">Select Batch</option>
-                        {batches.map(b => <option key={b._id} value={b.name}>{b.name}</option>)}
-                      </select>
-                    </div>
-                    <div className="input-group">
-                      <label className="input-label">Course *</label>
-                      <select name="course" className="input-field" required>
-                        <option value="">Select Course</option>
-                        {courses.map(c => <option key={c.code} value={c.code}>{c.name} ({c.code})</option>)}
-                      </select>
-                    </div>
-                  </div>
-                )}
 
                 {activeTab === 'instructor' && (
                   <div className="form-section mt-4" style={{ backgroundColor: 'var(--bg-hover)', padding: '1rem', borderRadius: '8px' }}>
@@ -379,8 +408,8 @@ const AdminUsers = () => {
               </div>
 
               <div className="modal-footer">
-                <button type="button" className="btn btn-outline" onClick={() => setShowModal(false)}>Cancel</button>
-                <button type="submit" className="btn btn-primary">Create User</button>
+                <Button variant="secondary" onClick={() => setShowModal(false)}>Cancel</Button>
+                <Button type="submit" variant="primary">Create User</Button>
               </div>
             </form>
           </div>
