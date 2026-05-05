@@ -68,10 +68,15 @@ const CreateGroupTask = () => {
   const fetchStudents = async (batchName) => {
     try {
       const res = await apiFetch(`/users/batch/${batchName}`);
-      const data = await res.json();
-      setStudents(data);
+      if (res.ok) {
+        const data = await res.json();
+        setStudents(Array.isArray(data) ? data : []);
+      } else {
+        setStudents([]);
+      }
     } catch (err) {
       console.error(err);
+      setStudents([]);
     }
   };
 
@@ -300,13 +305,27 @@ const CreateGroupTask = () => {
                           <span style={{ fontSize: '13px', fontWeight: 600 }}>{s.name}</span>
                           <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{s.email}</span>
                         </div>
-                        {formData.assignedStudents.includes(s._id) && <Check size={14} color="var(--primary)" />}
+                        {formData.assignedStudents.includes(s._id) ? (
+                          <div style={{ color: 'var(--primary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <span style={{ fontSize: '10px', fontWeight: 700 }}>ASSIGNED</span>
+                            <CheckCircle size={18} fill="var(--primary-light)" />
+                          </div>
+                        ) : (
+                          <div style={{ width: '18px', height: '18px', borderRadius: '50%', border: '2px solid var(--border-color)' }} />
+                        )}
                       </div>
                     ))}
                   </div>
                   <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span style={{ fontSize: '12px', fontWeight: 600 }}>{formData.assignedStudents.length} Selected</span>
-                    <Button variant="ghost" size="sm" onClick={() => setFormData({...formData, assignedStudents: students.map(s => s._id)})}>Select All</Button>
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      <Button variant="ghost" size="sm" onClick={() => {
+                        const currentIds = students.map(s => s._id);
+                        const newAssigned = [...new Set([...formData.assignedStudents, ...currentIds])];
+                        setFormData({...formData, assignedStudents: newAssigned});
+                      }}>Select All</Button>
+                      <Button variant="ghost" size="sm" className="text-danger" onClick={() => setFormData({...formData, assignedStudents: []})}>Clear All</Button>
+                    </div>
                   </div>
                 </div>
               ) : (

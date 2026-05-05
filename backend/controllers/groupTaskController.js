@@ -43,7 +43,7 @@ const getGroupTasks = async (req, res) => {
 const getTaskById = async (req, res) => {
   try {
     const task = await GroupTask.findById(req.params.id)
-      .populate('assignedStudents', 'name email');
+      .populate('assignedStudents', 'name email batch course');
     if (!task) return res.status(404).json({ message: "Task not found" });
     res.json(task);
   } catch (err) {
@@ -73,7 +73,7 @@ const submitTask = async (req, res) => {
 const getSubmissions = async (req, res) => {
   try {
     const submissions = await GroupTaskSubmission.find({ taskId: req.params.taskId })
-      .populate('studentId', 'name email')
+      .populate('studentId', 'name email batch course')
       .lean();
     res.json(submissions);
   } catch (err) {

@@ -111,6 +111,10 @@ const ViewGroupTaskSubmissions = () => {
                       <div style={{ display: 'flex', flexDirection: 'column' }}>
                         <span style={{ fontWeight: 700, fontSize: '14px' }}>{sub.studentId?.name || 'Unknown'}</span>
                         <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{sub.studentId?.email}</span>
+                        <div style={{ display: 'flex', gap: '4px', marginTop: '4px' }}>
+                          <span style={{ fontSize: '10px', background: 'var(--bg-hover)', padding: '2px 6px', borderRadius: '4px' }}>{sub.studentId?.batch || 'No Batch'}</span>
+                          <span style={{ fontSize: '10px', background: 'var(--bg-hover)', padding: '2px 6px', borderRadius: '4px' }}>{sub.studentId?.course || 'No Course'}</span>
+                        </div>
                       </div>
                     </td>
                     <td style={{ padding: '16px', color: 'var(--text-muted)', fontSize: '13px' }}>

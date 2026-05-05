@@ -28,10 +28,6 @@ const GroupTaskDetail = () => {
   const [attachmentUrl, setAttachmentUrl] = useState('');
   const [uploadingFile, setUploadingFile] = useState(false);
   
-  // Manage Students state (Extra Feature)
-  const [allStudents, setAllStudents] = useState([]);
-  const [studentSearch, setStudentSearch] = useState('');
-  const [updatingStudents, setUpdatingStudents] = useState(false);
 
   useEffect(() => {
     fetchTaskDetails();
@@ -46,8 +42,6 @@ const GroupTaskDetail = () => {
       
       if (user.role === 'student') {
         checkStudentSubmission(id);
-      } else if (user.role === 'instructor') {
-        fetchBatchStudents(data.batch);
       }
     } catch (err) {
       toast.error('Task not found');
@@ -57,15 +51,6 @@ const GroupTaskDetail = () => {
     }
   };
 
-  const fetchBatchStudents = async (batchName) => {
-    try {
-      const res = await apiFetch(`/users/batch/${batchName}`);
-      const data = await res.json();
-      setAllStudents(data);
-    } catch (err) {
-      console.error(err);
-    }
-  };
 
   const checkStudentSubmission = async (taskId) => {
     try {
@@ -129,44 +114,6 @@ const GroupTaskDetail = () => {
     }
   };
 
-  const handleAddStudent = async (studentId) => {
-    setUpdatingStudents(true);
-    const currentStudents = task.assignedStudents.map(s => s._id || s);
-    if (currentStudents.includes(studentId)) return toast.error("Already assigned");
-    
-    try {
-      const updated = [...currentStudents, studentId];
-      const res = await apiFetch(`/group-tasks/${id}`, {
-        method: 'PUT',
-        body: JSON.stringify({ assignedStudents: updated })
-      });
-      if (res.ok) {
-        toast.success("Student added to group");
-        fetchTaskDetails();
-      }
-    } finally {
-      setUpdatingStudents(false);
-    }
-  };
-
-  const handleRemoveStudent = async (studentId) => {
-    if (!window.confirm("Remove student from this group?")) return;
-    setUpdatingStudents(true);
-    const currentStudents = task.assignedStudents.map(s => s._id || s);
-    try {
-      const updated = currentStudents.filter(id => id !== studentId);
-      const res = await apiFetch(`/group-tasks/${id}`, {
-        method: 'PUT',
-        body: JSON.stringify({ assignedStudents: updated })
-      });
-      if (res.ok) {
-        toast.success("Student removed");
-        fetchTaskDetails();
-      }
-    } finally {
-      setUpdatingStudents(false);
-    }
-  };
 
   if (loading) return <div className="loading-state">Loading group task details...</div>;
 
@@ -245,68 +192,50 @@ const GroupTaskDetail = () => {
             </div>
           </div>
 
-          {/* EXTRA FEATURE: Group Management - ONLY FOR INSTRUCTOR */}
+          {/* Section: Group Members - ONLY FOR INSTRUCTOR */}
           {isInstructor && (
             <div className="form-section card">
               <div className="section-header" style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '1rem', marginBottom: '1.5rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                   <Users size={20} color="var(--primary)" />
-                  <h2 style={{ margin: 0 }}>Manage Group Members ({task.assignedStudents?.length})</h2>
+                  <h2 style={{ margin: 0 }}>Group Members ({task.assignedStudents?.length})</h2>
                 </div>
               </div>
-              <div className="form-grid grid-2">
-                <div className="members-list">
-                  <label className="label" style={{ color: 'var(--text-muted)', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Current Group</label>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '12px' }}>
-                    {task.assignedStudents?.map(s => (
-                      <div key={s._id} style={{ 
-                        display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 14px', 
-                        background: 'var(--bg-main)', border: '1px solid var(--border-color)', 
-                        borderRadius: '20px', transition: 'var(--transition)' 
-                      }}>
-                        <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-main)' }}>{s.name}</span>
-                        <button 
-                          onClick={() => handleRemoveStudent(s._id)} 
-                          style={{ background: 'none', border: 'none', padding: '2px', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex', alignItems: 'center' }}
-                        >
-                          <X size={14} />
-                        </button>
+              <div className="members-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1rem' }}>
+                {task.assignedStudents?.map(s => (
+                  <div key={s._id} className="student-info-card" style={{ 
+                    display: 'flex', 
+                    flexDirection: 'column', 
+                    gap: '0.5rem', 
+                    padding: '1rem', 
+                    background: 'var(--bg-main)', 
+                    border: '1px solid var(--border-color)', 
+                    borderRadius: '12px' 
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'var(--primary-light)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>
+                        {s.name?.charAt(0).toUpperCase()}
                       </div>
-                    ))}
-                    {task.assignedStudents?.length === 0 && <p className="text-muted" style={{ fontSize: '13px', fontStyle: 'italic' }}>No students assigned yet.</p>}
-                  </div>
-                </div>
-                <div className="add-members">
-                  <label className="label" style={{ color: 'var(--text-muted)', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '12px' }}>Add New Member</label>
-                  <SearchInput 
-                    value={studentSearch} 
-                    onChange={e => setStudentSearch(e.target.value)} 
-                    placeholder="Search by name or email..." 
-                    size="sm" 
-                    onClear={() => setStudentSearch('')} 
-                  />
-                  {studentSearch && (
-                    <div className="card mt-2" style={{ maxHeight: '250px', overflowY: 'auto', padding: '0', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
-                      {allStudents.filter(s => (s.name.toLowerCase().includes(studentSearch.toLowerCase()) || s.email.toLowerCase().includes(studentSearch.toLowerCase())) && !task.assignedStudents.some(as => (as._id || as) === s._id)).map(s => (
-                        <div 
-                          key={s._id} 
-                          className="add-student-row" 
-                          style={{ 
-                            display: 'flex', justifyContent: 'space-between', alignItems: 'center', 
-                            padding: '10px 15px', cursor: 'pointer', borderBottom: '1px solid var(--border-color)' 
-                          }} 
-                          onClick={() => handleAddStudent(s._id)}
-                        >
-                          <div style={{ display: 'flex', flexDirection: 'column' }}>
-                            <span style={{ fontSize: '13px', fontWeight: 600 }}>{s.name}</span>
-                            <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{s.email}</span>
-                          </div>
-                          <Plus size={16} color="var(--primary)" />
-                        </div>
-                      ))}
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-main)' }}>{s.name}</span>
+                        <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{s.email}</span>
+                      </div>
                     </div>
-                  )}
-                </div>
+                    <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
+                      <span className="badge" style={{ fontSize: '11px', background: 'rgba(59, 130, 246, 0.1)', color: 'var(--primary)', padding: '2px 8px', borderRadius: '4px' }}>
+                        Batch: {s.batch || 'N/A'}
+                      </span>
+                      <span className="badge" style={{ fontSize: '11px', background: 'rgba(139, 92, 246, 0.1)', color: '#8b5cf6', padding: '2px 8px', borderRadius: '4px' }}>
+                        Course: {s.course || 'N/A'}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+                {task.assignedStudents?.length === 0 && (
+                  <div className="alert alert-info" style={{ gridColumn: '1 / -1' }}>
+                    <Info size={18} /> No students assigned to this group.
+                  </div>
+                )}
               </div>
             </div>
           )}

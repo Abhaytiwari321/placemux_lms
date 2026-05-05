@@ -76,6 +76,7 @@ const EditGroupTask = () => {
 
       setFormData({
         ...data,
+        description: data.description || '',
         startDate: formatDate(data.startDate),
         endDate: formatDate(data.endDate),
         assignedStudents: data.assignedStudents.map(s => s._id || s)
@@ -93,12 +94,21 @@ const EditGroupTask = () => {
   };
 
   const fetchStudents = async (batchName) => {
+    if (!batchName) {
+      setStudents([]);
+      return;
+    }
     try {
       const res = await apiFetch(`/users/batch/${batchName}`);
-      const data = await res.json();
-      setStudents(data);
+      if (res.ok) {
+        const data = await res.json();
+        setStudents(Array.isArray(data) ? data : []);
+      } else {
+        setStudents([]);
+      }
     } catch (err) {
       console.error(err);
+      setStudents([]);
     }
   };
 
@@ -157,6 +167,12 @@ const EditGroupTask = () => {
         ? prev.assignedStudents.filter(sid => sid !== id)
         : [...prev.assignedStudents, id]
     }));
+  };
+
+  const handleBatchChange = (newBatch) => {
+    if (newBatch === formData.batch) return;
+    setFormData(prev => ({ ...prev, batch: newBatch }));
+    fetchStudents(newBatch);
   };
 
   if (fetching) return <div className="loading-container"><div className="spinner" /></div>;
@@ -256,7 +272,8 @@ const EditGroupTask = () => {
               <h3 className="pm-form-section-title"><Users size={18} /> Group Selection</h3>
               <div className="input-group">
                 <label className="input-label">Batch</label>
-                <select className="input-field" value={formData.batch} onChange={e => setFormData({...formData, batch: e.target.value})} disabled>
+                <select className="input-field" value={formData.batch} onChange={e => handleBatchChange(e.target.value)}>
+                  <option value="">Select Batch</option>
                   {batches.map(b => <option key={b._id} value={b.name}>{b.name}</option>)}
                 </select>
               </div>
@@ -269,9 +286,27 @@ const EditGroupTask = () => {
                         <span style={{ fontSize: '13px', fontWeight: 600 }}>{s.name}</span>
                         <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{s.email}</span>
                       </div>
-                      {formData.assignedStudents.includes(s._id) && <Check size={14} color="var(--primary)" />}
+                      {formData.assignedStudents.includes(s._id) ? (
+                        <div style={{ color: 'var(--primary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          <span style={{ fontSize: '10px', fontWeight: 700 }}>ASSIGNED</span>
+                          <CheckCircle size={18} fill="var(--primary-light)" />
+                        </div>
+                      ) : (
+                        <div style={{ width: '18px', height: '18px', borderRadius: '50%', border: '2px solid var(--border-color)' }} />
+                      )}
                     </div>
                   ))}
+                </div>
+                <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '12px', fontWeight: 600 }}>{formData.assignedStudents.length} Selected</span>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <Button variant="ghost" size="sm" onClick={() => {
+                      const currentIds = students.map(s => s._id);
+                      const newAssigned = [...new Set([...formData.assignedStudents, ...currentIds])];
+                      setFormData({...formData, assignedStudents: newAssigned});
+                    }}>Select All</Button>
+                    <Button variant="ghost" size="sm" className="text-danger" onClick={() => setFormData({...formData, assignedStudents: []})}>Clear All</Button>
+                  </div>
                 </div>
               </div>
             </div>
