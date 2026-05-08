@@ -33,7 +33,8 @@ const EditUser = () => {
       try {
         const res = await apiFetch(`/users/${id}`);
         if (res.ok) {
-          const data = await res.json();
+          const json = await res.json();
+          const data = json.data;
           setUserData(data);
           setFormData({
             name: data.name,

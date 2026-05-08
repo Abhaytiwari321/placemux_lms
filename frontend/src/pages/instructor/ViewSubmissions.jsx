@@ -35,13 +35,15 @@ const ViewSubmissions = () => {
       // Fetch assignment details
       const assignRes = await apiFetch(`/assignments/${id}`);
       if (assignRes.ok) {
-        setAssignment(await assignRes.json());
+        const json = await assignRes.json();
+        setAssignment(json.data);
       }
 
       // Fetch submissions
       const subRes = await apiFetch(`/submissions/assignment/${id}`);
       if (subRes.ok) {
-        setSubmissions(await subRes.json());
+        const json = await subRes.json();
+        setSubmissions(json.data || []);
       }
     } catch (err) {
       console.error("Error fetching submissions:", err);

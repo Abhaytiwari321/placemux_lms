@@ -50,7 +50,10 @@ const Login = () => {
           </div>
           
           <div className="input-group">
-            <label className="input-label">Password</label>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <label className="input-label">Password</label>
+              <a href="/forgot-password" style={{ fontSize: '12px', color: 'var(--primary)', fontWeight: 600 }}>Forgot?</a>
+            </div>
             <input
               type="password"
               className="input-field"

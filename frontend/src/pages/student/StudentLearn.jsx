@@ -27,11 +27,19 @@ const StudentLearn = () => {
           apiFetch('/group-tasks')
         ]);
 
-        setDbAssignments(await assignRes.json());
-        setDbLectures(await lectRes.json());
-        setDbResources(await resRes.json());
-        setSubmissions(await subRes.json());
-        setDbGroupTasks(await groupRes.json());
+        const [assignJson, lectJson, resJson, subJson, groupJson] = await Promise.all([
+          assignRes.json(),
+          lectRes.json(),
+          resRes.json(),
+          subRes.json(),
+          groupRes.json()
+        ]);
+
+        setDbAssignments(assignJson.data || []);
+        setDbLectures(lectJson.data || []);
+        setDbResources(resJson.data || []);
+        setSubmissions(subJson.data || []);
+        setDbGroupTasks(groupJson.data || []);
       } catch (err) {
         console.error("Error fetching content:", err);
       }

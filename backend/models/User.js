@@ -19,6 +19,8 @@ const userSchema = new mongoose.Schema({
     publishResources: { type: Boolean, default: false },
     viewStudents: { type: Boolean, default: false },
   },
+  resetPasswordToken: { type: String },
+  resetPasswordExpires: { type: Date },
   createdAt: { type: Date, default: Date.now },
 });
 

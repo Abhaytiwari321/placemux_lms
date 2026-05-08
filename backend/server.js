@@ -8,7 +8,19 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 const corsOptions = {
-  origin: process.env.FRONTEND_URL || '*',
+  origin: function (origin, callback) {
+    const allowedOrigins = [process.env.FRONTEND_URL, 'http://localhost:5173', 'http://localhost:3000'].filter(Boolean);
+    // Allow requests with no origin (like mobile apps or curl requests)
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.indexOf(origin) !== -1 || allowedOrigins.includes('*')) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true,
   optionsSuccessStatus: 200
 };
 app.use(cors(corsOptions));
@@ -38,6 +50,7 @@ app.get("/api/health", (req, res) => {
 
 // Import middleware
 const auth = require("./middleware/auth");
+const { errorHandler } = require("./utils/errorHandler");
 
 // Import routes
 const assignmentRoutes = require("./routes/assignmentRoutes");
@@ -63,29 +76,8 @@ app.use("/api/batches", auth, batchRoutes);
 app.use("/api/courses", auth, courseRoutes);
 app.use("/api/group-tasks", auth, groupTaskRoutes);
 
-// Error handling middleware for multer
-app.use((err, req, res, next) => {
-  if (err instanceof multer.MulterError) {
-    if (err.code === "FILE_TOO_LARGE") {
-      return res
-        .status(400)
-        .json({ message: "File size exceeds maximum limit of 100MB" });
-    }
-    return res.status(400).json({ message: `Upload error: ${err.message}` });
-  }
-
-  if (err && err.message) {
-    console.error("Error:", err.message);
-    return res.status(400).json({ message: err.message });
-  }
-
-  if (err) {
-    console.error("Unexpected error:", err);
-    return res.status(500).json({ message: "An unexpected error occurred" });
-  }
-
-  next();
-});
+// Error handling middleware
+app.use(errorHandler);
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);

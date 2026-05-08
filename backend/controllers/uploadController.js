@@ -1,6 +1,9 @@
 const s3Client = require("../utils/s3Config");
 const { Upload } = require("@aws-sdk/lib-storage");
 const { PutObjectCommand } = require("@aws-sdk/client-s3");
+const { sendSuccess } = require('../utils/successHandler');
+const { sendError } = require('../utils/errorHandler');
+const { SUCCESS, CLIENT_ERROR } = require('../utils/responseCode');
 
 // Upload file to Cloudflare R2
 const uploadToR2 = async (fileBuffer, fileName, folder, mimeType) => {
@@ -36,10 +39,10 @@ const uploadToR2 = async (fileBuffer, fileName, folder, mimeType) => {
 const uploadVideo = async (req, res) => {
   try {
     if (!req.file) {
-      return res.status(400).json({ message: "No file uploaded" });
+      return sendError(res, CLIENT_ERROR.BAD_REQUEST.status, "No file uploaded", "NO_FILE");
     }
     if (req.file.size === 0) {
-      return res.status(400).json({ message: "File cannot be empty (0 KB)" });
+      return sendError(res, CLIENT_ERROR.BAD_REQUEST.status, "File cannot be empty (0 KB)", "EMPTY_FILE");
     }
 
     const videoMimes = [
@@ -49,7 +52,7 @@ const uploadVideo = async (req, res) => {
       "video/x-matroska",
     ];
     if (!videoMimes.includes(req.file.mimetype)) {
-      return res.status(400).json({ message: "Only video files are allowed" });
+      return sendError(res, CLIENT_ERROR.BAD_REQUEST.status, "Only video files are allowed", "INVALID_FILE_TYPE");
     }
 
     const result = await uploadToR2(
@@ -59,17 +62,13 @@ const uploadVideo = async (req, res) => {
       req.file.mimetype
     );
 
-    res.json({
+    return sendSuccess(res, SUCCESS.OK.status, "Video uploaded successfully", {
       url: result.url,
       key: result.key,
-      message: "Video uploaded successfully",
     });
   } catch (error) {
     console.error("Video upload error:", error);
-    res.status(500).json({
-      message: "Upload failed",
-      error: error.message || error,
-    });
+    return sendError(res, 500, "Upload failed", "UPLOAD_ERROR", error.message);
   }
 };
 
@@ -90,33 +89,23 @@ const testR2Connection = async (req, res) => {
 
     await s3Client.send(command);
 
-    res.json({
-      status: "success",
-      message: "Cloudflare R2 is connected and working",
-      details: {
-        bucket: process.env.R2_BUCKET_NAME,
-        endpoint: process.env.R2_ENDPOINT,
-      }
+    return sendSuccess(res, SUCCESS.OK.status, "Cloudflare R2 is connected and working", {
+      bucket: process.env.R2_BUCKET_NAME,
+      endpoint: process.env.R2_ENDPOINT,
     });
   } catch (error) {
     console.error("R2 test error:", error);
-    res.status(500).json({
-      status: "error",
-      message: "Cloudflare R2 connection failed",
-      error: error.message,
-      code: error.code,
-      stack: error.stack
-    });
+    return sendError(res, 500, "Cloudflare R2 connection failed", "R2_CONNECTION_FAILED", error.message);
   }
 };
 
 const uploadLectureResource = async (req, res) => {
   try {
     if (!req.file) {
-      return res.status(400).json({ message: "No file uploaded" });
+      return sendError(res, CLIENT_ERROR.BAD_REQUEST.status, "No file uploaded", "NO_FILE");
     }
     if (req.file.size === 0) {
-      return res.status(400).json({ message: "File cannot be empty (0 KB)" });
+      return sendError(res, CLIENT_ERROR.BAD_REQUEST.status, "File cannot be empty (0 KB)", "EMPTY_FILE");
     }
 
     const result = await uploadToR2(
@@ -126,28 +115,24 @@ const uploadLectureResource = async (req, res) => {
       req.file.mimetype
     );
 
-    res.json({
+    return sendSuccess(res, SUCCESS.OK.status, "Resource uploaded successfully to R2", {
       url: result.url,
       key: result.key,
       fileName: req.file.originalname,
-      message: "Resource uploaded successfully to R2",
     });
   } catch (error) {
     console.error("Resource upload error:", error);
-    res.status(500).json({
-      message: "Upload failed",
-      error: error.message || "Unknown error occurred",
-    });
+    return sendError(res, 500, "Upload failed", "UPLOAD_ERROR", error.message);
   }
 };
 
 const uploadAssignment = async (req, res) => {
   try {
     if (!req.file) {
-      return res.status(400).json({ message: "No file uploaded" });
+      return sendError(res, CLIENT_ERROR.BAD_REQUEST.status, "No file uploaded", "NO_FILE");
     }
     if (req.file.size === 0) {
-      return res.status(400).json({ message: "File cannot be empty (0 KB)" });
+      return sendError(res, CLIENT_ERROR.BAD_REQUEST.status, "File cannot be empty (0 KB)", "EMPTY_FILE");
     }
 
     const result = await uploadToR2(
@@ -157,18 +142,14 @@ const uploadAssignment = async (req, res) => {
       req.file.mimetype
     );
 
-    res.json({
+    return sendSuccess(res, SUCCESS.OK.status, "File uploaded successfully to R2", {
       url: result.url,
       key: result.key,
       fileName: req.file.originalname,
-      message: "File uploaded successfully to R2",
     });
   } catch (error) {
     console.error("File upload error:", error);
-    res.status(500).json({
-      message: "Upload failed",
-      error: error.message || "Unknown error occurred",
-    });
+    return sendError(res, 500, "Upload failed", "UPLOAD_ERROR", error.message);
   }
 };
 

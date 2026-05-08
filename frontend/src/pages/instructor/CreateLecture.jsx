@@ -52,10 +52,10 @@ const CreateLecture = () => {
           apiFetch('/batches'),
           apiFetch('/courses')
         ]);
-        const batchData = await batchRes.json();
-        const courseData = await courseRes.json();
-        setBatches(batchData);
-        setCourses(courseData);
+        const batchJson = await batchRes.json();
+        const courseJson = await courseRes.json();
+        setBatches(batchJson.data || []);
+        setCourses(courseJson.data || []);
       } catch (err) {
         console.error(err);
         toast.error('Failed to load configurations');
@@ -66,7 +66,8 @@ const CreateLecture = () => {
     if (isEdit) {
       apiFetch(`/lectures/${id}`)
         .then(res => res.json())
-        .then(data => {
+        .then(json => {
+          const data = json.data;
           setFormData({
             ...data,
             openDate: data.openDate ? data.openDate.split('T')[0] : new Date().toISOString().split('T')[0]
@@ -110,10 +111,11 @@ const CreateLecture = () => {
     });
     
     if (!res.ok) {
-      const errorData = await res.json().catch(() => ({}));
-      throw new Error(errorData.message || "Upload failed");
+      const errorJson = await res.json().catch(() => ({}));
+      throw new Error(errorJson.message || "Upload failed");
     }
-    return await res.json();
+    const json = await res.json();
+    return json.data;
   };
 
   const addResources = async (e) => {
@@ -191,12 +193,12 @@ const CreateLecture = () => {
         body: JSON.stringify(payload)
       });
 
-      const resultData = await res.json();
+      const json = await res.json();
       if (res.ok) {
         toast.success(isEdit ? "Lecture updated!" : "Lecture published!", { id: toastId });
         navigate('/instructor/lectures');
       } else {
-        throw new Error(resultData.message || "Failed to save");
+        throw new Error(json.message || "Failed to save");
       }
     } catch (err) {
       console.error("Save error:", err);

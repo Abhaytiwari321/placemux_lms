@@ -27,11 +27,30 @@ export const apiFetch = async (endpoint, options = {}) => {
   const response = await fetch(`${API_URL}${endpoint}`, config);
   
   if (response.status === 401) {
-    // Handle unauthorized (e.g., redirect to login)
     localStorage.removeItem('placemux_token');
     localStorage.removeItem('placemux_user');
     window.location.href = '/login';
+    return response;
   }
 
-  return response;
+  // Parse the response body as JSON
+  let json;
+  try {
+    json = await response.json();
+  } catch (err) {
+    return response; // Fallback if not JSON
+  }
+
+  // Create a compatible response object
+  const compatibleResponse = {
+    ok: response.ok && json.success !== false,
+    status: response.status,
+    // Return the full standardized response
+    json: async () => json,
+    // Keep a reference to the raw response if needed
+    rawResponse: response,
+    headers: response.headers
+  };
+
+  return compatibleResponse;
 };

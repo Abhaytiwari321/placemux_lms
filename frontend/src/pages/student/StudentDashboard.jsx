@@ -20,8 +20,10 @@ const StudentDashboard = () => {
           apiFetch('/assignments'),
           apiFetch('/group-tasks')
         ]);
-        setDbAssignments(await assignRes.json());
-        setDbGroupTasks(await groupRes.json());
+        const assignJson = await assignRes.json();
+        const groupJson = await groupRes.json();
+        setDbAssignments(assignJson.data || []);
+        setDbGroupTasks(groupJson.data || []);
       } catch (err) {
         console.error("Error fetching dashboard data:", err);
       }

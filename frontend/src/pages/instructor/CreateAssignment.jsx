@@ -77,10 +77,10 @@ const CreateAssignment = () => {
           apiFetch('/batches'),
           apiFetch('/courses')
         ]);
-        const batchData = await batchRes.json();
-        const courseData = await courseRes.json();
-        setBatches(batchData);
-        setCourses(courseData);
+        const batchJson = await batchRes.json();
+        const courseJson = await courseRes.json();
+        setBatches(batchJson.data || []);
+        setCourses(courseJson.data || []);
       } catch (err) {
         console.error(err);
         toast.error('Failed to load configurations');
@@ -161,7 +161,8 @@ const CreateAssignment = () => {
       });
 
       if (res.ok) {
-        const data = await res.json();
+        const json = await res.json();
+        const data = json.data;
         setFormData((prev) => ({
           ...prev,
           attachmentUrls: [...(prev.attachmentUrls || []), { url: data.url, name: data.fileName || data.url.split('/').pop() }],
@@ -170,8 +171,8 @@ const CreateAssignment = () => {
           icon: "📎",
         });
       } else {
-        const errorData = await res.json();
-        toast.error(errorData.message || "Failed to upload file");
+        const errorJson = await res.json();
+        toast.error(errorJson.message || "Failed to upload file");
       }
     } catch (err) {
       console.error("Upload error:", err);
@@ -246,8 +247,8 @@ const CreateAssignment = () => {
           navigate("/instructor/assignments", { state: { created: true } });
         }, 1500);
       } else {
-        const data = await res.json();
-        toast.error(data.message || "Failed to create assignment");
+        const json = await res.json();
+        toast.error(json.message || "Failed to create assignment");
         toast.dismiss(loadingToast);
       }
     } catch (err) {

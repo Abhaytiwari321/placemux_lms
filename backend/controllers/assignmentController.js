@@ -1,4 +1,7 @@
 const Assignment = require("../models/Assignment");
+const { sendSuccess } = require("../utils/successHandler");
+const { sendError } = require("../utils/errorHandler");
+const { SUCCESS, CLIENT_ERROR } = require("../utils/responseCode");
 
 const getAllAssignments = async (req, res) => {
   try {
@@ -13,9 +16,9 @@ const getAllAssignments = async (req, res) => {
       };
     }
     const assignments = await Assignment.find(query).sort({ createdAt: -1 });
-    res.json(assignments);
+    return sendSuccess(res, SUCCESS.OK.status, "Assignments fetched successfully", assignments, assignments.length);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    return sendError(res, 500, err.message);
   }
 };
 
@@ -23,10 +26,10 @@ const getAssignmentById = async (req, res) => {
   try {
     const assignment = await Assignment.findById(req.params.id);
     if (!assignment)
-      return res.status(404).json({ message: "Assignment not found" });
-    res.json(assignment);
+      return sendError(res, CLIENT_ERROR.NOT_FOUND.status, "Assignment not found", "ASSIGNMENT_NOT_FOUND");
+    return sendSuccess(res, SUCCESS.OK.status, "Assignment fetched successfully", assignment);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    return sendError(res, 500, err.message);
   }
 };
 
@@ -44,7 +47,7 @@ const createAssignment = async (req, res) => {
   } = req.body;
 
   if (!title || !description || !batch || !startDate || !endDate) {
-    return res.status(400).json({ message: "Missing required fields" });
+    return sendError(res, CLIENT_ERROR.BAD_REQUEST.status, "Missing required fields", "MISSING_FIELDS");
   }
 
   const assignment = new Assignment({
@@ -61,9 +64,9 @@ const createAssignment = async (req, res) => {
 
   try {
     const newAssignment = await assignment.save();
-    res.status(201).json(newAssignment);
+    return sendSuccess(res, SUCCESS.CREATED.status, "Assignment created successfully", newAssignment);
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    return sendError(res, 400, err.message);
   }
 };
 
@@ -71,7 +74,7 @@ const updateAssignment = async (req, res) => {
   try {
     const assignment = await Assignment.findById(req.params.id);
     if (!assignment)
-      return res.status(404).json({ message: "Assignment not found" });
+      return sendError(res, CLIENT_ERROR.NOT_FOUND.status, "Assignment not found", "ASSIGNMENT_NOT_FOUND");
 
     const {
       title,
@@ -97,9 +100,9 @@ const updateAssignment = async (req, res) => {
     assignment.updatedAt = new Date();
 
     const updatedAssignment = await assignment.save();
-    res.json(updatedAssignment);
+    return sendSuccess(res, SUCCESS.OK.status, "Assignment updated successfully", updatedAssignment);
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    return sendError(res, 400, err.message);
   }
 };
 
@@ -107,12 +110,12 @@ const deleteAssignment = async (req, res) => {
   try {
     const assignment = await Assignment.findById(req.params.id);
     if (!assignment)
-      return res.status(404).json({ message: "Assignment not found" });
+      return sendError(res, CLIENT_ERROR.NOT_FOUND.status, "Assignment not found", "ASSIGNMENT_NOT_FOUND");
 
     await assignment.deleteOne();
-    res.json({ message: "Assignment deleted successfully" });
+    return sendSuccess(res, SUCCESS.OK.status, "Assignment deleted successfully");
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    return sendError(res, 500, err.message);
   }
 };
 

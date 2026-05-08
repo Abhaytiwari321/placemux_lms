@@ -28,14 +28,14 @@ export const AuthProvider = ({ children }) => {
         body: JSON.stringify({ email, password })
       });
 
-      const data = await response.json();
+      const json = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.message || 'Invalid credentials');
+      if (!response.ok || !json.success) {
+        throw new Error(json.message || 'Invalid credentials');
       }
 
-      // Secure Login: Store both token and user data
-      const { token: jwtToken, user: userData } = data;
+      // Secure Login: Store both token and user data from the 'data' field
+      const { token: jwtToken, user: userData } = json.data;
       
       setUser(userData);
       setToken(jwtToken);

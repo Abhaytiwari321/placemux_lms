@@ -27,10 +27,16 @@ const ViewGroupTaskSubmissions = () => {
   const fetchData = async () => {
     try {
       const taskRes = await apiFetch(`/group-tasks/${id}`);
-      if (taskRes.ok) setTask(await taskRes.json());
+      if (taskRes.ok) {
+        const json = await taskRes.json();
+        setTask(json.data);
+      }
 
       const subRes = await apiFetch(`/group-tasks/${id}/submissions`);
-      if (subRes.ok) setSubmissions(await subRes.json());
+      if (subRes.ok) {
+        const json = await subRes.json();
+        setSubmissions(json.data || []);
+      }
     } catch (err) {
       console.error(err);
     } finally {

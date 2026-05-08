@@ -26,15 +26,14 @@ const seedDatabase = async () => {
     await Course.insertMany(courseData);
     console.log(`Seeded ${courseData.length} courses.`);
 
-    // 1. Create Batches (CTC01 to CTC06)
-    const batches = ['CTC01', 'CTC02', 'CTC03', 'CTC04', 'CTC05', 'CTC06'];
-    const createdBatches = [];
-    
-    for (const batchName of batches) {
-      const b = await new Batch({ name: batchName, description: `Training Batch ${batchName}` }).save();
-      createdBatches.push(b);
-    }
-    console.log(`Seeded ${createdBatches.length} batches.`);
+    // 1. Create Batch CTC01 with all courses
+    const courseCodes = courseData.map(c => c.code);
+    const batch = await new Batch({ 
+      name: 'CTC01', 
+      description: 'Training Batch CTC01',
+      courses: courseCodes 
+    }).save();
+    console.log('Seeded batch CTC01 with courses:', courseCodes.join(', '));
 
     // Create hashed password
     const salt = await bcrypt.genSalt(10);
@@ -67,19 +66,16 @@ const seedDatabase = async () => {
       }
     });
 
-    // 4. Create 4 Students for CTC01 batch, one for each course
-    courseData.forEach((course, index) => {
-      const studentNum = index + 1;
-      users.push({
-        name: `Student ${course.code}`,
-        email: `student${studentNum}@placemux.com`,
-        password: hashedPassword,
-        role: 'student',
-        code: `CTC01_00${studentNum}`,
-        batch: 'CTC01',
-        course: course.code,
-        isActive: true,
-      });
+    // 4. Create 1 Student for CTC01 batch (assigned to MERN course)
+    users.push({
+      name: 'Student One',
+      email: 'student@placemux.com',
+      password: hashedPassword,
+      role: 'student',
+      code: 'CTC01_001',
+      batch: 'CTC01',
+      course: 'MERN',
+      isActive: true,
     });
 
     await User.insertMany(users);

@@ -77,10 +77,10 @@ const EditAssignment = () => {
           apiFetch('/batches'),
           apiFetch('/courses')
         ]);
-        const batchData = await batchRes.json();
-        const courseData = await courseRes.json();
-        setBatches(batchData);
-        setCourses(courseData);
+        const batchJson = await batchRes.json();
+        const courseJson = await courseRes.json();
+        setBatches(batchJson.data || []);
+        setCourses(courseJson.data || []);
       } catch (err) {
         console.error(err);
         toast.error('Failed to load configurations');
@@ -96,7 +96,8 @@ const EditAssignment = () => {
     try {
       const res = await apiFetch(`/assignments/${id}`);
       if (!res.ok) throw new Error("Failed to fetch assignment");
-      const data = await res.json();
+      const json = await res.json();
+      const data = json.data;
       
       setFormData({
         title: data.title || "",
@@ -188,15 +189,16 @@ const EditAssignment = () => {
       });
 
       if (res.ok) {
-        const data = await res.json();
+        const json = await res.json();
+        const data = json.data;
         setFormData((prev) => ({
           ...prev,
           attachmentUrls: [...(prev.attachmentUrls || []), { url: data.url, name: data.fileName || data.url.split('/').pop() }],
         }));
         toast.success("File uploaded successfully!", { icon: "📎" });
       } else {
-        const errorData = await res.json();
-        toast.error(errorData.message || "Failed to upload file");
+        const errorJson = await res.json();
+        toast.error(errorJson.message || "Failed to upload file");
       }
     } catch (err) {
       console.error("Upload error:", err);
@@ -266,8 +268,8 @@ const EditAssignment = () => {
           navigate("/instructor/assignments", { state: { updated: true } });
         }, 1500);
       } else {
-        const data = await res.json();
-        toast.error(data.message || "Failed to update assignment");
+        const json = await res.json();
+        toast.error(json.message || "Failed to update assignment");
         toast.dismiss(loadingToast);
       }
     } catch (err) {

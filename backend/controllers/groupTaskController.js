@@ -1,5 +1,8 @@
 const GroupTask = require('../models/GroupTask');
 const GroupTaskSubmission = require('../models/GroupTaskSubmission');
+const { sendSuccess } = require('../utils/successHandler');
+const { sendError } = require('../utils/errorHandler');
+const { SUCCESS, CLIENT_ERROR } = require('../utils/responseCode');
 
 const createGroupTask = async (req, res) => {
   try {
@@ -18,9 +21,9 @@ const createGroupTask = async (req, res) => {
       instructorId: req.user.name
     });
     await newTask.save();
-    res.status(201).json(newTask);
+    return sendSuccess(res, SUCCESS.CREATED.status, "Group task created successfully", newTask);
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    return sendError(res, 400, err.message);
   }
 };
 
@@ -34,9 +37,9 @@ const getGroupTasks = async (req, res) => {
       query = { instructorId: req.user.name };
     }
     const tasks = await GroupTask.find(query).sort({ createdAt: -1 });
-    res.json(tasks);
+    return sendSuccess(res, SUCCESS.OK.status, "Group tasks fetched successfully", tasks, tasks.length);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    return sendError(res, 500, err.message);
   }
 };
 
@@ -44,10 +47,10 @@ const getTaskById = async (req, res) => {
   try {
     const task = await GroupTask.findById(req.params.id)
       .populate('assignedStudents', 'name email batch course');
-    if (!task) return res.status(404).json({ message: "Task not found" });
-    res.json(task);
+    if (!task) return sendError(res, CLIENT_ERROR.NOT_FOUND.status, "Task not found", "TASK_NOT_FOUND");
+    return sendSuccess(res, SUCCESS.OK.status, "Group task fetched successfully", task);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    return sendError(res, 500, err.message);
   }
 };
 
@@ -64,9 +67,9 @@ const submitTask = async (req, res) => {
       status: 'submitted'
     });
     await submission.save();
-    res.status(201).json(submission);
+    return sendSuccess(res, SUCCESS.CREATED.status, "Task submitted successfully", submission);
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    return sendError(res, 400, err.message);
   }
 };
 
@@ -75,9 +78,9 @@ const getSubmissions = async (req, res) => {
     const submissions = await GroupTaskSubmission.find({ taskId: req.params.taskId })
       .populate('studentId', 'name email batch course')
       .lean();
-    res.json(submissions);
+    return sendSuccess(res, SUCCESS.OK.status, "Submissions fetched successfully", submissions, submissions.length);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    return sendError(res, 500, err.message);
   }
 };
 
@@ -85,10 +88,10 @@ const updateGroupTask = async (req, res) => {
   try {
     const { id } = req.params;
     const task = await GroupTask.findByIdAndUpdate(id, req.body, { new: true });
-    if (!task) return res.status(404).json({ message: "Task not found" });
-    res.json(task);
+    if (!task) return sendError(res, CLIENT_ERROR.NOT_FOUND.status, "Task not found", "TASK_NOT_FOUND");
+    return sendSuccess(res, SUCCESS.OK.status, "Group task updated successfully", task);
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    return sendError(res, 400, err.message);
   }
 };
 
@@ -101,21 +104,22 @@ const gradeTaskSubmission = async (req, res) => {
       { grade, feedback, status: 'graded' },
       { new: true }
     );
-    if (!submission) return res.status(404).json({ message: "Submission not found" });
-    res.json(submission);
+    if (!submission) return sendError(res, CLIENT_ERROR.NOT_FOUND.status, "Submission not found", "SUBMISSION_NOT_FOUND");
+    return sendSuccess(res, SUCCESS.OK.status, "Submission graded successfully", submission);
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    return sendError(res, 400, err.message);
   }
 };
 
 const deleteGroupTask = async (req, res) => {
   try {
     const { id } = req.params;
-    await GroupTask.findByIdAndDelete(id);
+    const task = await GroupTask.findByIdAndDelete(id);
+    if (!task) return sendError(res, CLIENT_ERROR.NOT_FOUND.status, "Task not found", "TASK_NOT_FOUND");
     await GroupTaskSubmission.deleteMany({ taskId: id });
-    res.json({ message: "Task deleted successfully" });
+    return sendSuccess(res, SUCCESS.OK.status, "Task deleted successfully");
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    return sendError(res, 500, err.message);
   }
 };
 

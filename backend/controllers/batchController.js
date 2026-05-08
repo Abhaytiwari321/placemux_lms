@@ -1,12 +1,15 @@
 const Batch = require('../models/Batch');
 const Course = require('../models/Course');
+const { sendSuccess } = require('../utils/successHandler');
+const { sendError } = require('../utils/errorHandler');
+const { SUCCESS, CLIENT_ERROR } = require('../utils/responseCode');
 
 const getAllBatches = async (req, res) => {
   try {
     const batches = await Batch.find().sort({ name: 1 });
-    res.json(batches);
+    return sendSuccess(res, SUCCESS.OK.status, "Batches fetched successfully", batches, batches.length);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    return sendError(res, 500, err.message);
   }
 };
 
@@ -19,9 +22,9 @@ const createBatch = async (req, res) => {
 
   try {
     const newBatch = await batch.save();
-    res.status(201).json(newBatch);
+    return sendSuccess(res, SUCCESS.CREATED.status, "Batch created successfully", newBatch);
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    return sendError(res, 400, err.message);
   }
 };
 
@@ -33,7 +36,7 @@ const updateBatch = async (req, res) => {
     console.log(`Updating batch ${id} with courses:`, courses);
     
     const batch = await Batch.findById(id);
-    if (!batch) return res.status(404).json({ message: "Batch not found" });
+    if (!batch) return sendError(res, CLIENT_ERROR.NOT_FOUND.status, "Batch not found", "BATCH_NOT_FOUND");
     
     // Merge new courses with existing ones, ensuring no duplicates
     const updatedCourses = [...new Set([...(batch.courses || []), ...(courses || [])])];
@@ -41,10 +44,10 @@ const updateBatch = async (req, res) => {
     batch.courses = updatedCourses;
     await batch.save();
     
-    res.json(batch);
+    return sendSuccess(res, SUCCESS.OK.status, "Batch updated successfully", batch);
   } catch (err) {
     console.error('Update batch error:', err);
-    res.status(400).json({ message: err.message });
+    return sendError(res, 400, err.message);
   }
 };
 
@@ -54,14 +57,14 @@ const getBatchCourses = async (req, res) => {
     // If it's a generic request or no batch specified, return all
     if (!batchName) {
       const courses = await Course.find().sort({ code: 1 });
-      return res.json(courses);
+      return sendSuccess(res, SUCCESS.OK.status, "Courses fetched successfully", courses, courses.length);
     }
     const batch = await Batch.findOne({ name: batchName });
-    if (!batch) return res.status(404).json({ message: "Batch not found" });
+    if (!batch) return sendError(res, CLIENT_ERROR.NOT_FOUND.status, "Batch not found", "BATCH_NOT_FOUND");
     const courses = await Course.find({ code: { $in: batch.courses } }).sort({ code: 1 });
-    res.json(courses);
+    return sendSuccess(res, SUCCESS.OK.status, "Batch courses fetched successfully", courses, courses.length);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    return sendError(res, 500, err.message);
   }
 };
 

@@ -33,11 +33,15 @@ const AdminManage = () => {
         apiFetch('/users?role=student')
       ]);
 
-      const [batchesData, coursesData, usersData] = await Promise.all([
+      const [batchesJson, coursesJson, usersJson] = await Promise.all([
         batchesRes.json(),
         coursesRes.json(),
         usersRes.json()
       ]);
+
+      const batchesData = batchesJson.data || [];
+      const coursesData = coursesJson.data || [];
+      const usersData = usersJson.data || [];
 
       setBatches(batchesData);
       setCourses(coursesData);

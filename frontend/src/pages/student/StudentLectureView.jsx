@@ -22,16 +22,19 @@ const StudentLectureView = () => {
     const fetchLecture = async () => {
       try {
         const res = await apiFetch(`/lectures/${id}`);
-        const data = await res.json();
+        const json = await res.json();
+        const data = json.data;
         
-        const openDate = new Date(data.openDate);
-        const now = new Date();
-        
-        if (now < openDate) {
-          setIsLocked(true);
+        if (data) {
+          const openDate = new Date(data.openDate);
+          const now = new Date();
+          
+          if (now < openDate) {
+            setIsLocked(true);
+          }
+          
+          setLecture(data);
         }
-        
-        setLecture(data);
       } catch (err) {
         toast.error("Failed to load lecture");
       } finally {

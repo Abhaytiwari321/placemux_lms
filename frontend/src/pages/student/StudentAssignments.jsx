@@ -25,11 +25,11 @@ const StudentAssignments = () => {
           apiFetch(`/submissions/student/${user?._id}`)
         ]);
         
-        const assignmentsData = await assignmentsRes.json();
-        const submissionsData = await submissionsRes.json();
+        const assignmentsJson = await assignmentsRes.json();
+        const submissionsJson = await submissionsRes.json();
         
-        setAssignments(assignmentsData);
-        setSubmissions(submissionsData);
+        setAssignments(assignmentsJson.data || []);
+        setSubmissions(submissionsJson.data || []);
       } catch (err) {
         console.error(err);
       } finally {

@@ -26,8 +26,8 @@ const InstructorStudents = () => {
   const fetchStudents = async () => {
     try {
       const res = await apiFetch('/users?role=student');
-      const data = await res.json();
-      setStudents(data);
+      const json = await res.json();
+      setStudents(json.data || []);
       setLoading(false);
     } catch (err) {
       console.error(err);
@@ -38,7 +38,8 @@ const InstructorStudents = () => {
   const fetchBatches = async () => {
     try {
       const res = await apiFetch('/batches');
-      const data = await res.json();
+      const json = await res.json();
+      const data = json.data || [];
       setBatches(data.map(b => b.name));
     } catch (err) {
       console.error(err);

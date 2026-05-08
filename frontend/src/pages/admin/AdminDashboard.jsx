@@ -10,7 +10,7 @@ const AdminDashboard = () => {
   useEffect(() => {
     apiFetch('/users')
       .then(res => res.json())
-      .then(data => setUsersList(data))
+      .then(json => setUsersList(json.data || []))
       .catch(err => {
         console.error(err);
       });

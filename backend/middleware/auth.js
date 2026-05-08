@@ -1,4 +1,6 @@
 const jwt = require('jsonwebtoken');
+const { sendError } = require('../utils/errorHandler');
+const { CLIENT_ERROR } = require('../utils/responseCode');
 
 const auth = (req, res, next) => {
   // Get token from header
@@ -6,7 +8,7 @@ const auth = (req, res, next) => {
 
   // Check if no token
   if (!token) {
-    return res.status(401).json({ message: 'No token, authorization denied' });
+    return sendError(res, CLIENT_ERROR.UNAUTHORIZED.status, 'No token, authorization denied', CLIENT_ERROR.UNAUTHORIZED.code);
   }
 
   // Verify token
@@ -15,7 +17,7 @@ const auth = (req, res, next) => {
     req.user = decoded;
     next();
   } catch (err) {
-    res.status(401).json({ message: 'Token is not valid' });
+    return sendError(res, CLIENT_ERROR.UNAUTHORIZED.status, 'Token is not valid', CLIENT_ERROR.INVALID_TOKEN.code);
   }
 };
 

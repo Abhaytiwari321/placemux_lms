@@ -26,8 +26,8 @@ const InstructorLectures = () => {
   const fetchLectures = async () => {
     try {
       const res = await apiFetch('/lectures');
-      const data = await res.json();
-      setLectures(data);
+      const json = await res.json();
+      setLectures(json.data || []);
     } catch (err) {
       toast.error("Failed to fetch lectures");
     } finally {

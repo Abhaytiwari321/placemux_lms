@@ -35,8 +35,8 @@ const AdminUsers = () => {
   const fetchUsers = async () => {
     try {
       const res = await apiFetch('/users');
-      const data = await res.json();
-      setUsersList(data);
+      const json = await res.json();
+      setUsersList(json.data || []);
     } catch (err) {
       console.error(err);
     }
@@ -48,10 +48,10 @@ const AdminUsers = () => {
         apiFetch('/batches'),
         apiFetch('/courses')
       ]);
-      const batchesData = await batchesRes.json();
-      const coursesData = await coursesRes.json();
-      setBatches(batchesData);
-      setCourses(coursesData);
+      const batchesJson = await batchesRes.json();
+      const coursesJson = await coursesRes.json();
+      setBatches(batchesJson.data || []);
+      setCourses(coursesJson.data || []);
     } catch (err) {
       console.error(err);
     }

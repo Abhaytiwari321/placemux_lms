@@ -19,7 +19,7 @@ const InstructorDashboard = () => {
     // Fetch batches with authentication
     apiFetch('/batches')
       .then(res => res.json())
-      .then(data => setBatches(data))
+      .then(json => setBatches(json.data || []))
       .catch(err => console.error(err));
   }, []);
 

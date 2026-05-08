@@ -41,11 +41,11 @@ const GroupTasks = () => {
         apiFetch('/batches')
       ]);
       
-      const taskData = await taskRes.json();
-      const batchData = await batchRes.json();
+      const taskJson = await taskRes.json();
+      const batchJson = await batchRes.json();
       
-      setTasks(taskData);
-      setBatches(["All", ...batchData.map(b => b.name)]);
+      setTasks(taskJson.data || []);
+      setBatches(["All", ...(batchJson.data || []).map(b => b.name)]);
     } catch (err) {
       console.error(err);
     } finally {

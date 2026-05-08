@@ -44,7 +44,8 @@ const InstructorAssignments = () => {
   const fetchBatches = async () => {
     try {
       const res = await apiFetch('/batches');
-      const data = await res.json();
+      const json = await res.json();
+      const data = json.data || [];
       setBatches(["All", ...data.map((b) => b.name)]);
     } catch (err) {
       console.error("Error fetching batches:", err);
@@ -54,8 +55,8 @@ const InstructorAssignments = () => {
   const fetchAssignments = async () => {
     try {
       const res = await apiFetch('/assignments');
-      const data = await res.json();
-      setAssignments(data);
+      const json = await res.json();
+      setAssignments(json.data || []);
       setLoading(false);
     } catch (err) {
       console.error("Error fetching assignments:", err);

@@ -1,11 +1,14 @@
 const Submission = require('../models/Submission');
+const { sendSuccess } = require('../utils/successHandler');
+const { sendError } = require('../utils/errorHandler');
+const { SUCCESS, CLIENT_ERROR } = require('../utils/responseCode');
 
 const getAllSubmissions = async (req, res) => {
   try {
     const submissions = await Submission.find().populate('studentId assignmentId').sort({ createdAt: -1 });
-    res.json(submissions);
+    return sendSuccess(res, SUCCESS.OK.status, "Submissions fetched successfully", submissions, submissions.length);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    return sendError(res, 500, err.message);
   }
 };
 
@@ -13,18 +16,18 @@ const getSubmissionsByAssignmentId = async (req, res) => {
   try {
     const submissions = await Submission.find({ assignmentId: req.params.assignmentId })
       .sort({ createdAt: -1 });
-    res.json(submissions);
+    return sendSuccess(res, SUCCESS.OK.status, "Assignment submissions fetched successfully", submissions, submissions.length);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    return sendError(res, 500, err.message);
   }
 };
 
 const getSubmissionsByStudentId = async (req, res) => {
   try {
     const submissions = await Submission.find({ studentId: req.params.studentId });
-    res.json(submissions);
+    return sendSuccess(res, SUCCESS.OK.status, "Student submissions fetched successfully", submissions, submissions.length);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    return sendError(res, 500, err.message);
   }
 };
 
@@ -34,9 +37,9 @@ const checkStudentSubmission = async (req, res) => {
       assignmentId: req.params.assignmentId,
       studentId: req.params.studentId
     });
-    res.json(submission);
+    return sendSuccess(res, SUCCESS.OK.status, "Submission check completed", submission);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    return sendError(res, 500, err.message);
   }
 };
 
@@ -47,7 +50,7 @@ const createSubmission = async (req, res) => {
     // Check if already submitted
     const existing = await Submission.findOne({ assignmentId, studentId });
     if (existing) {
-      return res.status(400).json({ message: 'You have already submitted this assignment.' });
+      return sendError(res, CLIENT_ERROR.BAD_REQUEST.status, 'You have already submitted this assignment.', 'ALREADY_SUBMITTED');
     }
 
     const submission = new Submission({
@@ -59,9 +62,9 @@ const createSubmission = async (req, res) => {
       attachmentUrl
     });
     const newSubmission = await submission.save();
-    res.status(201).json(newSubmission);
+    return sendSuccess(res, SUCCESS.CREATED.status, "Submission created successfully", newSubmission);
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    return sendError(res, 400, err.message);
   }
 };
 
@@ -74,11 +77,11 @@ const updateSubmissionGrade = async (req, res) => {
       { new: true }
     );
     if (!submission) {
-      return res.status(404).json({ message: 'Submission not found' });
+      return sendError(res, CLIENT_ERROR.NOT_FOUND.status, "Submission not found", "SUBMISSION_NOT_FOUND");
     }
-    res.json(submission);
+    return sendSuccess(res, SUCCESS.OK.status, "Submission grade updated successfully", submission);
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    return sendError(res, 400, err.message);
   }
 };
 

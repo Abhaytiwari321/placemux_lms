@@ -56,8 +56,8 @@ const EditGroupTask = () => {
   const fetchBatches = async () => {
     try {
       const res = await apiFetch('/batches');
-      const data = await res.json();
-      setBatches(data);
+      const json = await res.json();
+      setBatches(json.data || []);
     } catch (err) {
       toast.error('Failed to load batches');
     }
@@ -66,7 +66,8 @@ const EditGroupTask = () => {
   const fetchTaskData = async () => {
     try {
       const res = await apiFetch(`/group-tasks/${id}`);
-      const data = await res.json();
+      const json = await res.json();
+      const data = json.data;
       
       const formatDate = (dateStr) => {
         if (!dateStr) return '';
@@ -101,8 +102,8 @@ const EditGroupTask = () => {
     try {
       const res = await apiFetch(`/users/batch/${batchName}`);
       if (res.ok) {
-        const data = await res.json();
-        setStudents(Array.isArray(data) ? data : []);
+        const json = await res.json();
+        setStudents(Array.isArray(json.data) ? json.data : []);
       } else {
         setStudents([]);
       }
@@ -121,7 +122,8 @@ const EditGroupTask = () => {
     try {
       const res = await apiFetch('/upload/assignment', { method: "POST", body: fd });
       if (res.ok) {
-        const data = await res.json();
+        const json = await res.json();
+        const data = json.data;
         setFormData(prev => ({
           ...prev,
           attachmentUrls: [...(prev.attachmentUrls || []), { url: data.url, name: data.fileName || file.name }],

@@ -40,8 +40,8 @@ const StudentAssignmentView = () => {
         if (!assignment) {
           const res = await apiFetch(`/assignments/${id}`);
           if (!res.ok) throw new Error('Assignment not found');
-          const data = await res.json();
-          setAssignment(data);
+          const json = await res.json();
+          setAssignment(json.data);
         }
       } catch (err) {
         console.error(err);
@@ -59,10 +59,10 @@ const StudentAssignmentView = () => {
       try {
         const res = await apiFetch(`/submissions/student/${id}/${user._id}`);
         if (res.ok) {
-          const data = await res.json();
-          if (data) {
+          const json = await res.json();
+          if (json.data) {
             setHasSubmitted(true);
-            setSubmissionData(data);
+            setSubmissionData(json.data);
           }
         }
       } catch (err) {
@@ -159,10 +159,11 @@ const StudentAssignmentView = () => {
       });
 
       if (res.ok) {
-        const data = await res.json();
-        setAttachmentUrl(data.url);
+        const json = await res.json();
+        setAttachmentUrl(json.data.url);
       } else {
-        alert("Failed to upload file");
+        const json = await res.json();
+        alert(json.message || "Failed to upload file");
       }
     } catch (err) {
       console.error("Upload error:", err);
@@ -208,13 +209,13 @@ const StudentAssignmentView = () => {
       });
 
       if (res.ok) {
-        const data = await res.json();
+        const json = await res.json();
         setHasSubmitted(true);
-        setSubmissionData(data);
+        setSubmissionData(json.data);
         toast.success("Assignment submitted successfully!");
       } else {
-        const data = await res.json();
-        alert(data.message || 'Failed to submit assignment');
+        const json = await res.json();
+        alert(json.message || 'Failed to submit assignment');
       }
     } catch (err) {
       console.error("Submission error:", err);

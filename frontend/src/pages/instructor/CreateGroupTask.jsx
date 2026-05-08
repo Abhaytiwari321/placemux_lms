@@ -50,8 +50,8 @@ const CreateGroupTask = () => {
   const fetchBatches = async () => {
     try {
       const res = await apiFetch('/batches');
-      const data = await res.json();
-      setBatches(data);
+      const json = await res.json();
+      setBatches(json.data || []);
     } catch (err) {
       toast.error('Failed to load batches');
     }
@@ -69,8 +69,8 @@ const CreateGroupTask = () => {
     try {
       const res = await apiFetch(`/users/batch/${batchName}`);
       if (res.ok) {
-        const data = await res.json();
-        setStudents(Array.isArray(data) ? data : []);
+        const json = await res.json();
+        setStudents(Array.isArray(json.data) ? json.data : []);
       } else {
         setStudents([]);
       }
@@ -95,7 +95,8 @@ const CreateGroupTask = () => {
       });
 
       if (res.ok) {
-        const data = await res.json();
+        const json = await res.json();
+        const data = json.data;
         setFormData(prev => ({
           ...prev,
           attachmentUrls: [...(prev.attachmentUrls || []), { url: data.url, name: data.fileName || file.name }],
@@ -152,8 +153,8 @@ const CreateGroupTask = () => {
         toast.success('Group Task published!');
         navigate('/instructor/group-tasks');
       } else {
-        const error = await res.json();
-        toast.error(error.message || 'Failed to create');
+        const json = await res.json();
+        toast.error(json.message || 'Failed to create');
       }
     } catch (err) {
       toast.error('An error occurred');

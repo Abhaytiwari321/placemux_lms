@@ -5,6 +5,8 @@ const auth = require('../middleware/auth');
 
 // Public Routes
 router.post('/login', userController.loginUser);
+router.post('/forgot-password', userController.forgotPassword);
+router.put('/reset-password/:resetToken', userController.resetPassword);
 
 // Protected Routes
 router.post('/', auth, userController.createUser);
