@@ -108,6 +108,12 @@ select {
   min-height: 100vh;
 }
 
+@media (max-width: 768px) {
+  body {
+    font-size: 13px;
+  }
+}
+
 /* Premium Card */
 .card {
   background: var(--bg-card);
@@ -251,8 +257,15 @@ select {
 /* Layouts */
 .grid-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 1.5rem;
+}
+
+@media (max-width: 640px) {
+  .grid-cards {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
 }
 
 .page-header {
@@ -260,6 +273,15 @@ select {
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: 2rem;
+  gap: 1rem;
+}
+
+@media (max-width: 768px) {
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    margin-bottom: 1.5rem;
+  }
 }
 
 .page-title {
@@ -267,6 +289,12 @@ select {
   font-weight: 600;
   color: var(--text-main);
   letter-spacing: -0.02em;
+}
+
+@media (max-width: 640px) {
+  .page-title {
+    font-size: 1.5rem;
+  }
 }
 
 .page-subtitle {
@@ -518,6 +546,18 @@ select {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1.5rem;
+}
+
+@media (max-width: 640px) {
+  .pm-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .pm-form-section {
+    padding: 1.25rem;
+  }
+  .pm-form-container {
+    padding: 1rem;
+  }
 }
 
 /* Specific component styles for forms */

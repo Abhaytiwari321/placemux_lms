@@ -8,13 +8,15 @@ import toast from 'react-hot-toast';
 import { apiFetch } from '../../utils/api';
 import Button from '../../components/ui/Button';
 import SearchInput from '../../components/ui/SearchInput';
+import FilterBar from '../../components/ui/FilterBar';
 import './InstructorStudents.css';
 
 const InstructorStudents = () => {
   const [students, setStudents] = useState([]);
-  const [selectedBatch, setSelectedBatch] = useState('all');
+  const [selectedBatch, setSelectedBatch] = useState('All');
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [filterDate, setFilterDate] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [studentsPerPage, setStudentsPerPage] = useState(10);
   
@@ -58,14 +60,22 @@ const InstructorStudents = () => {
   };
 
   const filteredStudents = students.filter(s => {
-    const matchesBatch = selectedBatch === 'all' || s.batch === selectedBatch;
+    const matchesBatch = selectedBatch === 'All' || s.batch === selectedBatch;
     const matchesStatus = selectedStatus === 'all' || 
                           (selectedStatus === 'active' && s.isActive) || 
                           (selectedStatus === 'inactive' && !s.isActive);
     const matchesSearch = s.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
                           s.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
                           (s.code && s.code.toLowerCase().includes(searchQuery.toLowerCase()));
-    return matchesBatch && matchesStatus && matchesSearch;
+    
+    let matchesDate = true;
+    if (filterDate) {
+      const selectedDate = new Date(filterDate).toDateString();
+      const studentDate = new Date(s.createdAt).toDateString();
+      matchesDate = selectedDate === studentDate;
+    }
+
+    return matchesBatch && matchesStatus && matchesSearch && matchesDate;
   });
 
   const totalPages = Math.ceil(filteredStudents.length / studentsPerPage) || 1;
@@ -83,41 +93,35 @@ const InstructorStudents = () => {
   return (
     <div className="instructor-students-page">
       {/* Filter Bar */}
-      <div className="card filter-bar-card mb-6" style={{ marginTop: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div className="filter-group" style={{ display: 'flex', gap: '1rem', flex: 1 }}>
-          <SearchInput 
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onClear={() => setSearchQuery('')}
-            placeholder="Search students..."
-          />
-          
-          <select 
-            className="filter-select"
-            value={selectedBatch}
-            onChange={(e) => setSelectedBatch(e.target.value)}
-          >
-            <option value="all">All Batches</option>
-            {batches.map(b => <option key={b} value={b}>{b}</option>)}
-          </select>
-
-          <select 
-            className="filter-select"
-            value={selectedStatus}
-            onChange={(e) => setSelectedStatus(e.target.value)}
-          >
-            <option value="all">All Status</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-          </select>
-        </div>
-        
-        <div style={{ display: 'flex', gap: '0.75rem' }}>
-          <Button variant="secondary" onClick={() => alert("Exporting data...")} icon={Download}>
-            Export <ChevronDown size={14} />
-          </Button>
-        </div>
-      </div>
+      <FilterBar 
+        searchTerm={searchQuery}
+        setSearchTerm={setSearchQuery}
+        filterBatch={selectedBatch}
+        setFilterBatch={setSelectedBatch}
+        batches={batches}
+        filterDate={filterDate}
+        setFilterDate={setFilterDate}
+        placeholder="Search students..."
+        actionButton={
+          <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+            <div className="status-filter-wrapper">
+              <select 
+                className="filter-select"
+                value={selectedStatus}
+                onChange={(e) => setSelectedStatus(e.target.value)}
+                style={{ minWidth: '130px', borderRadius: '10px' }}
+              >
+                <option value="all">All Status</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+            <Button variant="secondary" onClick={() => alert("Exporting data...")} icon={Download}>
+              Export
+            </Button>
+          </div>
+        }
+      />
 
       {/* Stats Row */}
       <div className="stats-row mb-6">

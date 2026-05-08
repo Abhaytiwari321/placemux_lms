@@ -1,11 +1,19 @@
 .admin-manage-viewport {
-  height: calc(100vh - 100px); /* Account for top navbar and padding */
+  height: calc(100vh - 100px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
   padding: 1.5rem;
   max-width: 1600px;
   margin: 0 auto;
+}
+
+@media (max-width: 1024px) {
+  .admin-manage-viewport {
+    height: auto;
+    overflow: visible;
+    padding: 1rem;
+  }
 }
 
 .manage-header-section {
@@ -30,7 +38,15 @@
   display: grid;
   grid-template-columns: 320px 1fr;
   gap: 1.5rem;
-  min-height: 0; /* Important for flex child to be able to shrink */
+  min-height: 0;
+}
+
+@media (max-width: 1024px) {
+  .manage-content-layout {
+    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 /* Sidebar Styling */
@@ -183,6 +199,16 @@
   flex: 1;
   overflow-y: auto;
   padding: 1.5rem;
+}
+
+@media (max-width: 1024px) {
+  .batch-scroller {
+    overflow-y: visible;
+    padding: 1rem;
+  }
+  .list-card-wrapper {
+    height: auto;
+  }
 }
 
 .batch-item-grid {

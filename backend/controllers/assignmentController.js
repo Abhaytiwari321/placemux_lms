@@ -5,17 +5,29 @@ const { SUCCESS, CLIENT_ERROR } = require("../utils/responseCode");
 
 const getAllAssignments = async (req, res) => {
   try {
+    const { fields } = req.query;
     let query = {};
     if (req.user && req.user.role === 'student') {
       query = { 
-        batch: req.user.batch, 
         $or: [
-          { course: req.user.course },
-          { course: { $in: [null, ""] } }
+          { publishToAll: true },
+          { 
+            batch: req.user.batch,
+            $or: [
+              { course: req.user.course },
+              { course: { $in: [null, ""] } }
+            ]
+          }
         ]
       };
     }
-    const assignments = await Assignment.find(query).sort({ createdAt: -1 });
+    
+    let dbQuery = Assignment.find(query).sort({ createdAt: -1 });
+    if (fields) {
+      dbQuery = dbQuery.select(fields.split(',').join(' '));
+    }
+    
+    const assignments = await dbQuery;
     return sendSuccess(res, SUCCESS.OK.status, "Assignments fetched successfully", assignments, assignments.length);
   } catch (err) {
     return sendError(res, 500, err.message);
@@ -34,35 +46,42 @@ const getAssignmentById = async (req, res) => {
 };
 
 const createAssignment = async (req, res) => {
-  const {
-    title,
-    description,
-    batch,
-    course,
-    startDate,
-    endDate,
-    attachmentUrl,
-    attachmentUrls,
-    submissionFields,
-  } = req.body;
-
-  if (!title || !description || !batch || !startDate || !endDate) {
-    return sendError(res, CLIENT_ERROR.BAD_REQUEST.status, "Missing required fields", "MISSING_FIELDS");
-  }
-
-  const assignment = new Assignment({
-    title,
-    description,
-    batch,
-    course,
-    startDate,
-    endDate,
-    attachmentUrl: attachmentUrl || "",
-    attachmentUrls: attachmentUrls || [],
-    submissionFields: submissionFields || [],
-  });
-
   try {
+    // RBAC Check: Only admins or instructors with publishAssignments permission can create assignments
+    if (req.user.role !== 'admin' && (req.user.role !== 'instructor' || !req.user.permissions?.publishAssignments)) {
+      return sendError(res, CLIENT_ERROR.FORBIDDEN.status, 'Access denied: You do not have permission to publish assignments', 'FORBIDDEN');
+    }
+
+    const {
+      title,
+      description,
+      batch,
+      course,
+      startDate,
+      endDate,
+      attachmentUrl,
+      attachmentUrls,
+      submissionFields,
+      publishToAll,
+    } = req.body;
+
+    if (!title || !description || !batch || !startDate || !endDate) {
+      return sendError(res, CLIENT_ERROR.BAD_REQUEST.status, "Missing required fields", "MISSING_FIELDS");
+    }
+
+    const assignment = new Assignment({
+      title,
+      description,
+      batch,
+      course,
+      startDate,
+      endDate,
+      attachmentUrl: attachmentUrl || "",
+      attachmentUrls: attachmentUrls || [],
+      submissionFields: submissionFields || [],
+      publishToAll: publishToAll || false,
+    });
+
     const newAssignment = await assignment.save();
     return sendSuccess(res, SUCCESS.CREATED.status, "Assignment created successfully", newAssignment);
   } catch (err) {
@@ -72,6 +91,11 @@ const createAssignment = async (req, res) => {
 
 const updateAssignment = async (req, res) => {
   try {
+    // RBAC Check: Only admins or instructors with publishAssignments permission can update
+    if (req.user.role !== 'admin' && (req.user.role !== 'instructor' || !req.user.permissions?.publishAssignments)) {
+      return sendError(res, CLIENT_ERROR.FORBIDDEN.status, 'Access denied: You do not have permission to edit assignments', 'FORBIDDEN');
+    }
+
     const assignment = await Assignment.findById(req.params.id);
     if (!assignment)
       return sendError(res, CLIENT_ERROR.NOT_FOUND.status, "Assignment not found", "ASSIGNMENT_NOT_FOUND");
@@ -86,6 +110,7 @@ const updateAssignment = async (req, res) => {
       attachmentUrl,
       attachmentUrls,
       submissionFields,
+      publishToAll,
     } = req.body;
 
     if (title) assignment.title = title;
@@ -97,6 +122,7 @@ const updateAssignment = async (req, res) => {
     if (attachmentUrl !== undefined) assignment.attachmentUrl = attachmentUrl;
     if (attachmentUrls !== undefined) assignment.attachmentUrls = attachmentUrls;
     if (submissionFields) assignment.submissionFields = submissionFields;
+    if (publishToAll !== undefined) assignment.publishToAll = publishToAll;
     assignment.updatedAt = new Date();
 
     const updatedAssignment = await assignment.save();
@@ -108,6 +134,11 @@ const updateAssignment = async (req, res) => {
 
 const deleteAssignment = async (req, res) => {
   try {
+    // RBAC Check: Only admins or instructors with publishAssignments permission can delete
+    if (req.user.role !== 'admin' && (req.user.role !== 'instructor' || !req.user.permissions?.publishAssignments)) {
+      return sendError(res, CLIENT_ERROR.FORBIDDEN.status, 'Access denied: You do not have permission to delete assignments', 'FORBIDDEN');
+    }
+
     const assignment = await Assignment.findById(req.params.id);
     if (!assignment)
       return sendError(res, CLIENT_ERROR.NOT_FOUND.status, "Assignment not found", "ASSIGNMENT_NOT_FOUND");

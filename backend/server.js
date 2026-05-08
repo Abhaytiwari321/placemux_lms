@@ -2,6 +2,15 @@ const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const multer = require("multer");
+
+// Silence the punycode deprecation warning (Node.js 21+)
+// process.on('warning', (warning) => {
+//   if (warning.name === 'DeprecationWarning' && warning.message.includes('punycode')) {
+//     return;
+//   }
+//   console.warn(warning);
+// });
+
 require("dotenv").config();
 
 const app = express();

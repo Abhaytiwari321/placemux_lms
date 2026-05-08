@@ -13,12 +13,17 @@ const getAllCourses = async (req, res) => {
 };
 
 const createCourse = async (req, res) => {
-  const course = new Course({
-    name: req.body.name,
-    code: req.body.code
-  });
-
   try {
+    // RBAC Check: Only admins can create courses
+    if (req.user.role !== 'admin') {
+      return sendError(res, 403, 'Access denied: Only admins can create courses', 'FORBIDDEN');
+    }
+
+    const course = new Course({
+      name: req.body.name,
+      code: req.body.code
+    });
+
     const newCourse = await course.save();
     return sendSuccess(res, SUCCESS.CREATED.status, "Course created successfully", newCourse);
   } catch (err) {

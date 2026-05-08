@@ -11,6 +11,7 @@ import Button from '../../components/ui/Button';
 import SearchInput from '../../components/ui/SearchInput';
 import DeleteConfirmModal from '../../components/ui/DeleteConfirmModal';
 import ErrorBoundary from '../../components/ErrorBoundary';
+import FilterBar from '../../components/ui/FilterBar';
 
 // Import the CSS from assignments to ensure EXACT matching
 import '../instructor/InstructorAssignments.css';
@@ -23,7 +24,8 @@ const GroupTasks = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterBatch, setFilterBatch] = useState("All");
-  const [batches, setBatches] = useState(["All"]);
+  const [filterDate, setFilterDate] = useState("");
+  const [batches, setBatches] = useState([]);
 
   // Delete modal state
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -37,7 +39,7 @@ const GroupTasks = () => {
   const fetchData = async () => {
     try {
       const [taskRes, batchRes] = await Promise.all([
-        apiFetch('/group-tasks'),
+        apiFetch('/group-tasks?fields=title,groupName,batch,startDate,endDate'),
         apiFetch('/batches')
       ]);
       
@@ -45,7 +47,7 @@ const GroupTasks = () => {
       const batchJson = await batchRes.json();
       
       setTasks(taskJson.data || []);
-      setBatches(["All", ...(batchJson.data || []).map(b => b.name)]);
+      setBatches((batchJson.data || []).map(b => b.name));
     } catch (err) {
       console.error(err);
     } finally {
@@ -77,7 +79,15 @@ const GroupTasks = () => {
   const filteredTasks = tasks.filter(t => {
     const matchesSearch = t.title.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesBatch = filterBatch === "All" || t.batch === filterBatch;
-    return matchesSearch && matchesBatch;
+    
+    let matchesDate = true;
+    if (filterDate) {
+      const selectedDate = new Date(filterDate).toDateString();
+      const taskDate = new Date(t.startDate).toDateString();
+      matchesDate = selectedDate === taskDate;
+    }
+
+    return matchesSearch && matchesBatch && matchesDate;
   });
 
   const isInstructor = user.role === 'instructor';
@@ -90,33 +100,25 @@ const GroupTasks = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
       >
-        {/* TOP FILTER BAR - IDENTICAL TO ASSIGNMENT */}
-        <div className="card filter-bar mb-6" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1rem', padding: isInstructor ? '1rem' : '0.5rem' }}>
-          <div style={{ display: 'flex', gap: '1rem', flex: 1, alignItems: 'center' }}>
-            {isInstructor ? (
-              <>
-                <SearchInput value={searchTerm} onChange={e => setSearchTerm(e.target.value)} onClear={() => setSearchTerm('')} placeholder="Search group tasks..." />
-                <div className="filter-group">
-                  <div className="filter-item">
-                    <Filter size={16} />
-                    <select value={filterBatch} onChange={e => setFilterBatch(e.target.value)}>
-                      {batches.map(b => <option key={b} value={b}>{b}</option>)}
-                    </select>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <div className="filter-tabs">
-                <button className="filter-tab active">All Group Tasks</button>
-              </div>
-            )}
-          </div>
-          {isInstructor && (
-            <Button variant="primary" onClick={() => navigate("/instructor/create-group-task")} icon={Plus}>
+        <FilterBar 
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          filterBatch={isInstructor ? filterBatch : (user?.batch || 'All')}
+          setFilterBatch={isInstructor ? setFilterBatch : () => {}}
+          batches={isInstructor ? ['All', ...batches] : [user?.batch]}
+          filterDate={filterDate}
+          setFilterDate={setFilterDate}
+          placeholder="Search group tasks..."
+          actionButton={isInstructor && (
+            <Button 
+              variant="primary" 
+              onClick={() => navigate("/instructor/create-group-task")} 
+              icon={Plus}
+            >
               Create Group Task
             </Button>
           )}
-        </div>
+        />
 
         {loading ? (
           <div className="loading-state">Loading group tasks...</div>

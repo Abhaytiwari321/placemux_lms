@@ -21,6 +21,7 @@ import { apiFetch } from "../../utils/api";
 import Button from "../../components/ui/Button";
 import SearchInput from "../../components/ui/SearchInput";
 import DeleteConfirmModal from "../../components/ui/DeleteConfirmModal";
+import FilterBar from "../../components/ui/FilterBar";
 import "./InstructorAssignments.css";
 
 const InstructorAssignments = () => {
@@ -29,7 +30,8 @@ const InstructorAssignments = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterBatch, setFilterBatch] = useState("All");
-  const [batches, setBatches] = useState(["All"]);
+  const [filterDate, setFilterDate] = useState("");
+  const [batches, setBatches] = useState([]);
 
   // Delete Modal State
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -46,7 +48,7 @@ const InstructorAssignments = () => {
       const res = await apiFetch('/batches');
       const json = await res.json();
       const data = json.data || [];
-      setBatches(["All", ...data.map((b) => b.name)]);
+      setBatches(data.map((b) => b.name));
     } catch (err) {
       console.error("Error fetching batches:", err);
     }
@@ -54,7 +56,7 @@ const InstructorAssignments = () => {
 
   const fetchAssignments = async () => {
     try {
-      const res = await apiFetch('/assignments');
+      const res = await apiFetch('/assignments?fields=title,batch,course,startDate,endDate');
       const json = await res.json();
       setAssignments(json.data || []);
       setLoading(false);
@@ -88,11 +90,18 @@ const InstructorAssignments = () => {
   };
 
   const filteredAssignments = assignments.filter((a) => {
-    const matchesSearch = a.title
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase());
+    const matchesSearch = a.title.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesBatch = filterBatch === "All" || a.batch === filterBatch;
-    return matchesSearch && matchesBatch;
+    
+    // Date filter: check if the assignment's startDate matches the selected date (ignoring time)
+    let matchesDate = true;
+    if (filterDate) {
+      const selectedDate = new Date(filterDate).toDateString();
+      const assignmentDate = new Date(a.startDate).toDateString();
+      matchesDate = selectedDate === assignmentDate;
+    }
+
+    return matchesSearch && matchesBatch && matchesDate;
   });
 
   return (
@@ -102,41 +111,25 @@ const InstructorAssignments = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
     >
-      <div className="card filter-bar mb-6" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1rem' }}>
-        <div style={{ display: 'flex', gap: '1rem', flex: 1 }}>
-          <SearchInput 
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            onClear={() => setSearchTerm('')}
-            placeholder="Search assignments..."
-          />
-
-          <div className="filter-group">
-            <div className="filter-item">
-              <Filter size={16} />
-              <select
-                value={filterBatch}
-                onChange={(e) => setFilterBatch(e.target.value)}
-              >
-                {batches.map((b) => (
-                  <option key={b} value={b}>
-                    {b}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        </div>
-        
-        <Button
-          variant="primary"
-          onClick={() => navigate("/instructor/assignments/create")}
-          style={{ whiteSpace: 'nowrap' }}
-          icon={Plus}
-        >
-          Create Assignment
-        </Button>
-      </div>
+      <FilterBar 
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        filterBatch={filterBatch}
+        setFilterBatch={setFilterBatch}
+        batches={batches}
+        filterDate={filterDate}
+        setFilterDate={setFilterDate}
+        placeholder="Search assignments..."
+        actionButton={
+          <Button
+            variant="primary"
+            onClick={() => navigate("/instructor/assignments/create")}
+            icon={Plus}
+          >
+            Create Assignment
+          </Button>
+        }
+      />
 
       {loading ? (
         <div className="loading-state">Loading assignments...</div>

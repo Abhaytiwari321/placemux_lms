@@ -13,6 +13,13 @@
   align-items: center;
 }
 
+@media (max-width: 640px) {
+  .learn-controls-wrapper {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 .search-box {
   flex: 1;
   position: relative;
@@ -52,7 +59,26 @@
   display: flex;
   gap: 0.75rem;
   overflow-x: auto;
-  padding-bottom: 0.5rem;
+  padding: 0.25rem 0.25rem 0.75rem 0.25rem;
+  margin-left: -0.25rem;
+  margin-right: -0.25rem;
+  scrollbar-width: none; /* Firefox */
+}
+
+.tabs-modern {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  padding: 0.25rem;
+  scrollbar-width: none;
+}
+
+.tabs-modern::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-chips::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Edge */
 }
 
 .filter-chips::-webkit-scrollbar {

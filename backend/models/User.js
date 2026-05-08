@@ -17,6 +17,7 @@ const userSchema = new mongoose.Schema({
     publishAssignments: { type: Boolean, default: false },
     publishLectures: { type: Boolean, default: false },
     publishResources: { type: Boolean, default: false },
+    publishGroupTask: { type: Boolean, default: false },
     viewStudents: { type: Boolean, default: false },
   },
   resetPasswordToken: { type: String },

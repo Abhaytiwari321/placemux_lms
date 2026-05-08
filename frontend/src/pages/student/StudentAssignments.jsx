@@ -22,7 +22,7 @@ const StudentAssignments = () => {
       try {
         const [assignmentsRes, submissionsRes] = await Promise.all([
           apiFetch('/assignments'),
-          apiFetch(`/submissions/student/${user?._id}`)
+          apiFetch(`/submissions/student/${user?.id}`)
         ]);
         
         const assignmentsJson = await assignmentsRes.json();

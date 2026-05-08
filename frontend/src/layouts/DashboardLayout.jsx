@@ -13,7 +13,9 @@ import {
   FileText,
   PlaySquare,
   Folder,
-  Target
+  Target,
+  Menu,
+  X
 } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import './DashboardLayout.css';
@@ -22,6 +24,7 @@ const DashboardLayout = ({ role }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const dropdownRef = useRef(null);
 
   useEffect(() => {
@@ -50,6 +53,7 @@ const DashboardLayout = ({ role }) => {
       { path: '/instructor/assignments', label: 'Assignments', icon: <FileText size={18} /> },
       { path: '/instructor/group-tasks', label: 'Group Tasks', icon: <Target size={18} /> },
       { path: '/instructor/lectures', label: 'Lectures', icon: <PlaySquare size={18} /> },
+      { path: '/instructor/resources', label: 'Resources', icon: <Folder size={18} /> },
     ],
     admin: [
       { path: '/admin', label: 'Dashboard', icon: <LayoutDashboard size={18} />, exact: true },
@@ -59,7 +63,16 @@ const DashboardLayout = ({ role }) => {
     ]
   };
 
-  const links = navItems[role] || [];
+  const links = (navItems[role] || []).filter(item => {
+    if (role === 'instructor') {
+      if (item.path === '/instructor/students') return user?.permissions?.viewStudents;
+      if (item.path === '/instructor/assignments') return user?.permissions?.publishAssignments;
+      if (item.path === '/instructor/group-tasks') return user?.permissions?.publishGroupTask;
+      if (item.path === '/instructor/lectures') return user?.permissions?.publishLectures;
+      if (item.path === '/instructor/resources') return user?.permissions?.publishResources;
+    }
+    return true;
+  });
 
   return (
     <div className="dashboard-container top-nav-layout">
@@ -67,9 +80,16 @@ const DashboardLayout = ({ role }) => {
       <header className="top-navbar">
         <div className="top-navbar-container">
           <div className="top-navbar-left">
-            <div className="logo" onClick={() => navigate(`/${role}`)} style={{ cursor: 'pointer' }}>
-              <img src="/logo.jpeg" alt="Placemux" style={{ height: '60px' }} />
-              <h2> </h2>
+            <button 
+              className="hamburger-menu" 
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label="Toggle menu"
+            >
+              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+            <div className="logo" onClick={() => { setMobileMenuOpen(false); navigate(`/${role}`); }} style={{ cursor: 'pointer' }}>
+              <img src="/logo.jpeg" alt="Placemux" style={{ height: '40px' }} />
+              <h2 className="logo-text">Placemux</h2>
             </div>
           </div>
 
@@ -124,6 +144,37 @@ const DashboardLayout = ({ role }) => {
           </div>
         </div>
       </header>
+
+      {/* Mobile Menu Overlay */}
+      {mobileMenuOpen && (
+        <div className="mobile-menu-overlay" onClick={() => setMobileMenuOpen(false)}>
+          <nav className="mobile-menu-content" onClick={(e) => e.stopPropagation()}>
+            <div className="mobile-menu-header">
+              <div className="logo">
+                <img src="/logo.jpeg" alt="Placemux" style={{ height: '32px' }} />
+                <h2 style={{ fontSize: '1.1rem' }}>Placemux</h2>
+              </div>
+              <button className="close-menu" onClick={() => setMobileMenuOpen(false)}>
+                <X size={24} />
+              </button>
+            </div>
+            <div className="mobile-nav-links">
+              {links.map((link) => (
+                <NavLink
+                  key={link.path}
+                  to={link.path}
+                  end={link.exact}
+                  className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  {link.icon}
+                  <span>{link.label}</span>
+                </NavLink>
+              ))}
+            </div>
+          </nav>
+        </div>
+      )}
 
       {/* Main Content */}
       <main className="main-content">

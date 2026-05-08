@@ -15,7 +15,8 @@ const submissionFieldSchema = new mongoose.Schema(
 const assignmentSchema = new mongoose.Schema({
   title: { type: String, required: true },
   description: { type: String, required: true }, // Rich HTML from Quill
-  batch: { type: String, required: true },
+  batch: { type: String }, // Optional if publishToAll is true
+  publishToAll: { type: Boolean, default: false },
   startDate: { type: Date, required: true },
   endDate: { type: Date, required: true },
   course: { type: String, default: "" }, // Added course field

@@ -14,13 +14,18 @@ const getAllBatches = async (req, res) => {
 };
 
 const createBatch = async (req, res) => {
-  const batch = new Batch({
-    name: req.body.name,
-    description: req.body.description,
-    courses: req.body.courses || []
-  });
-
   try {
+    // RBAC Check: Only admins can create batches
+    if (req.user.role !== 'admin') {
+      return sendError(res, CLIENT_ERROR.FORBIDDEN.status, 'Access denied: Only admins can create batches', 'FORBIDDEN');
+    }
+
+    const batch = new Batch({
+      name: req.body.name,
+      description: req.body.description,
+      courses: req.body.courses || []
+    });
+
     const newBatch = await batch.save();
     return sendSuccess(res, SUCCESS.CREATED.status, "Batch created successfully", newBatch);
   } catch (err) {
@@ -30,6 +35,11 @@ const createBatch = async (req, res) => {
 
 const updateBatch = async (req, res) => {
   try {
+    // RBAC Check: Only admins can update batches
+    if (req.user.role !== 'admin') {
+      return sendError(res, CLIENT_ERROR.FORBIDDEN.status, 'Access denied: Only admins can update batches', 'FORBIDDEN');
+    }
+
     const { id } = req.params;
     const { courses } = req.body;
     

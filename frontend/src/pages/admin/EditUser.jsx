@@ -24,6 +24,7 @@ const EditUser = () => {
       publishAssignments: true,
       publishLectures: true,
       publishResources: true,
+      publishGroupTask: true,
       viewStudents: true
     }
   });
@@ -47,6 +48,7 @@ const EditUser = () => {
               publishAssignments: true,
               publishLectures: true,
               publishResources: true,
+              publishGroupTask: true,
               viewStudents: true
             }
           });
@@ -267,6 +269,10 @@ const EditUser = () => {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <input type="checkbox" checked={formData.permissions.publishResources} onChange={() => handlePermissionChange('publishResources')} id="p3" />
                     <label htmlFor="p3" style={{ fontSize: '14px' }}>Publish Resources</label>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <input type="checkbox" checked={formData.permissions.publishGroupTask} onChange={() => handlePermissionChange('publishGroupTask')} id="p-gt" />
+                    <label htmlFor="p-gt" style={{ fontSize: '14px' }}>Publish Group Tasks</label>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <input type="checkbox" checked={formData.permissions.viewStudents} onChange={() => handlePermissionChange('viewStudents')} id="p4" />

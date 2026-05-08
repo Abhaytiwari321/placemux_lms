@@ -1,0 +1,131 @@
+.student-resource-view {
+  padding: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.view-header .header-badge {
+  display: inline-block;
+  background: var(--success-light);
+  color: var(--success);
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+}
+
+.resource-title {
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.resource-meta {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 1rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.resource-meta span {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.view-layout {
+  display: grid;
+  grid-template-columns: 1fr 350px;
+  gap: 2rem;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-main);
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.description-card {
+  padding: 2rem;
+}
+
+.rich-text-content {
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.attachments-card, .external-link-card {
+  padding: 1.5rem;
+}
+
+.attachments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.attachment-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  background: var(--bg-main);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.attachment-link:hover {
+  border-color: var(--primary);
+  background: white;
+  box-shadow: var(--shadow-sm);
+}
+
+.attachment-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--text-main);
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.download-icon {
+  color: var(--primary);
+  opacity: 0.6;
+}
+
+.attachment-link:hover .download-icon {
+  opacity: 1;
+}
+
+@media (max-width: 1024px) {
+  .view-layout {
+    grid-template-columns: 1fr;
+  }
+  
+  .view-sidebar {
+    order: -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .resource-title {
+    font-size: 1.75rem;
+  }
+  
+  .resource-meta {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+}

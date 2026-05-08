@@ -5,6 +5,7 @@ const { SUCCESS, CLIENT_ERROR } = require('../utils/responseCode');
 
 const getAllLectures = async (req, res) => {
   try {
+    const { fields } = req.query;
     let query = {};
     if (req.user && req.user.role === 'student') {
       query = {
@@ -20,7 +21,13 @@ const getAllLectures = async (req, res) => {
         ]
       };
     }
-    const lectures = await Lecture.find(query).sort({ createdAt: -1 });
+    
+    let dbQuery = Lecture.find(query).sort({ createdAt: -1 });
+    if (fields) {
+      dbQuery = dbQuery.select(fields.split(',').join(' '));
+    }
+    
+    const lectures = await dbQuery;
     return sendSuccess(res, SUCCESS.OK.status, "Lectures fetched successfully", lectures, lectures.length);
   } catch (err) {
     return sendError(res, 500, err.message);
@@ -39,6 +46,11 @@ const getLectureById = async (req, res) => {
 
 const createLecture = async (req, res) => {
   try {
+    // RBAC Check: Only admins or instructors with publishLectures permission can create lectures
+    if (req.user.role !== 'admin' && (req.user.role !== 'instructor' || !req.user.permissions?.publishLectures)) {
+      return sendError(res, CLIENT_ERROR.FORBIDDEN.status, 'Access denied: You do not have permission to publish lectures', 'FORBIDDEN');
+    }
+
     const lecture = new Lecture(req.body);
     const newLecture = await lecture.save();
     return sendSuccess(res, SUCCESS.CREATED.status, "Lecture created successfully", newLecture);
@@ -49,6 +61,11 @@ const createLecture = async (req, res) => {
 
 const updateLecture = async (req, res) => {
   try {
+    // RBAC Check: Only admins or instructors with publishLectures permission can update
+    if (req.user.role !== 'admin' && (req.user.role !== 'instructor' || !req.user.permissions?.publishLectures)) {
+      return sendError(res, CLIENT_ERROR.FORBIDDEN.status, 'Access denied: You do not have permission to edit lectures', 'FORBIDDEN');
+    }
+
     const lecture = await Lecture.findByIdAndUpdate(
       req.params.id,
       { ...req.body, updatedAt: new Date() },
@@ -63,6 +80,11 @@ const updateLecture = async (req, res) => {
 
 const deleteLecture = async (req, res) => {
   try {
+    // RBAC Check: Only admins or instructors with publishLectures permission can delete
+    if (req.user.role !== 'admin' && (req.user.role !== 'instructor' || !req.user.permissions?.publishLectures)) {
+      return sendError(res, CLIENT_ERROR.FORBIDDEN.status, 'Access denied: You do not have permission to delete lectures', 'FORBIDDEN');
+    }
+
     const lecture = await Lecture.findByIdAndDelete(req.params.id);
     if (!lecture) return sendError(res, CLIENT_ERROR.NOT_FOUND.status, "Lecture not found", "LECTURE_NOT_FOUND");
     return sendSuccess(res, SUCCESS.OK.status, "Lecture deleted successfully");

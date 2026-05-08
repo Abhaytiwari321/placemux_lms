@@ -5,6 +5,10 @@ const { SUCCESS, CLIENT_ERROR } = require('../utils/responseCode');
 
 const getAllSubmissions = async (req, res) => {
   try {
+    // RBAC Check: Only admins or instructors can see all submissions
+    if (req.user.role !== 'admin' && req.user.role !== 'instructor') {
+      return sendError(res, CLIENT_ERROR.FORBIDDEN.status, 'Access denied', 'FORBIDDEN');
+    }
     const submissions = await Submission.find().populate('studentId assignmentId').sort({ createdAt: -1 });
     return sendSuccess(res, SUCCESS.OK.status, "Submissions fetched successfully", submissions, submissions.length);
   } catch (err) {
@@ -14,6 +18,10 @@ const getAllSubmissions = async (req, res) => {
 
 const getSubmissionsByAssignmentId = async (req, res) => {
   try {
+    // RBAC Check: Only admins or instructors can see all submissions for an assignment
+    if (req.user.role !== 'admin' && req.user.role !== 'instructor') {
+      return sendError(res, CLIENT_ERROR.FORBIDDEN.status, 'Access denied', 'FORBIDDEN');
+    }
     const submissions = await Submission.find({ assignmentId: req.params.assignmentId })
       .sort({ createdAt: -1 });
     return sendSuccess(res, SUCCESS.OK.status, "Assignment submissions fetched successfully", submissions, submissions.length);
@@ -24,6 +32,10 @@ const getSubmissionsByAssignmentId = async (req, res) => {
 
 const getSubmissionsByStudentId = async (req, res) => {
   try {
+    // RBAC Check: Users can only see their own submissions unless they are admin/instructor
+    if (req.user.role === 'student' && req.user.id !== req.params.studentId) {
+      return sendError(res, CLIENT_ERROR.FORBIDDEN.status, 'Access denied', 'FORBIDDEN');
+    }
     const submissions = await Submission.find({ studentId: req.params.studentId });
     return sendSuccess(res, SUCCESS.OK.status, "Student submissions fetched successfully", submissions, submissions.length);
   } catch (err) {
@@ -33,6 +45,10 @@ const getSubmissionsByStudentId = async (req, res) => {
 
 const checkStudentSubmission = async (req, res) => {
   try {
+    // RBAC Check: Users can only check their own status unless they are admin/instructor
+    if (req.user.role === 'student' && req.user.id !== req.params.studentId) {
+      return sendError(res, CLIENT_ERROR.FORBIDDEN.status, 'Access denied', 'FORBIDDEN');
+    }
     const submission = await Submission.findOne({ 
       assignmentId: req.params.assignmentId,
       studentId: req.params.studentId
@@ -70,16 +86,19 @@ const createSubmission = async (req, res) => {
 
 const updateSubmissionGrade = async (req, res) => {
   try {
+    // RBAC Check: Only admins or instructors can grade
+    if (req.user.role !== 'admin' && req.user.role !== 'instructor') {
+      return sendError(res, CLIENT_ERROR.FORBIDDEN.status, 'Access denied', 'FORBIDDEN');
+    }
+
     const { grade, feedback } = req.body;
     const submission = await Submission.findByIdAndUpdate(
       req.params.id,
-      { grade, feedback },
+      { grade, feedback, status: 'graded' },
       { new: true }
     );
-    if (!submission) {
-      return sendError(res, CLIENT_ERROR.NOT_FOUND.status, "Submission not found", "SUBMISSION_NOT_FOUND");
-    }
-    return sendSuccess(res, SUCCESS.OK.status, "Submission grade updated successfully", submission);
+    if (!submission) return sendError(res, CLIENT_ERROR.NOT_FOUND.status, "Submission not found", "SUBMISSION_NOT_FOUND");
+    return sendSuccess(res, SUCCESS.OK.status, "Submission graded successfully", submission);
   } catch (err) {
     return sendError(res, 400, err.message);
   }

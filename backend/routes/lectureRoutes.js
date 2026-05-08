@@ -1,20 +1,21 @@
 const express = require('express');
 const router = express.Router();
 const lectureController = require('../controllers/lectureController');
+const auth = require('../middleware/auth');
 
 // Get all lectures
-router.get('/', lectureController.getAllLectures);
+router.get('/', auth, lectureController.getAllLectures);
 
 // Get lecture by ID
-router.get('/:id', lectureController.getLectureById);
+router.get('/:id', auth, lectureController.getLectureById);
 
 // Create new lecture
-router.post('/', lectureController.createLecture);
+router.post('/', auth, lectureController.createLecture);
 
 // Update lecture
-router.put('/:id', lectureController.updateLecture);
+router.put('/:id', auth, lectureController.updateLecture);
 
 // Delete lecture
-router.delete('/:id', lectureController.deleteLecture);
+router.delete('/:id', auth, lectureController.deleteLecture);
 
 module.exports = router;

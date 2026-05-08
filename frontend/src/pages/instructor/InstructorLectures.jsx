@@ -10,22 +10,24 @@ import { apiFetch } from '../../utils/api';
 import Button from '../../components/ui/Button';
 import SearchInput from '../../components/ui/SearchInput';
 import DeleteConfirmModal from '../../components/ui/DeleteConfirmModal';
+import FilterBar from '../../components/ui/FilterBar';
 import './InstructorLectures.css';
 
 const InstructorLectures = () => {
   const navigate = useNavigate();
   const [lectures, setLectures] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
-
-  // Delete Modal State
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterBatch, setFilterBatch] = useState('All');
+  const [filterDate, setFilterDate] = useState('');
+  const [batches, setBatches] = useState([]);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [lectureToDelete, setLectureToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
   const fetchLectures = async () => {
     try {
-      const res = await apiFetch('/lectures');
+      const res = await apiFetch('/lectures?fields=title,type,batch,batches,openDate');
       const json = await res.json();
       setLectures(json.data || []);
     } catch (err) {
@@ -35,8 +37,17 @@ const InstructorLectures = () => {
     }
   };
 
+  const fetchBatches = async () => {
+    try {
+      const res = await apiFetch('/batches');
+      const json = await res.json();
+      setBatches((json.data || []).map(b => b.name));
+    } catch (err) {}
+  };
+
   useEffect(() => {
     fetchLectures();
+    fetchBatches();
   }, []);
 
   const openDeleteModal = (lecture) => {
@@ -62,10 +73,20 @@ const InstructorLectures = () => {
   };
 
   const filteredLectures = lectures.filter(l => {
-    const titleMatch = l.title?.toLowerCase().includes(searchQuery.toLowerCase());
-    const batchMatch = (l.batch?.toLowerCase().includes(searchQuery.toLowerCase())) || 
-                       (l.batches?.some(b => b.toLowerCase().includes(searchQuery.toLowerCase())));
-    return titleMatch || batchMatch;
+    const matchesSearch = l.title?.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesBatch = filterBatch === 'All' || 
+                         (l.batches && l.batches.includes(filterBatch)) || 
+                         (l.publishToAll);
+    
+    let matchesDate = true;
+    if (filterDate) {
+      const selectedDate = new Date(filterDate).toDateString();
+      const lectureDate = new Date(l.openDate).toDateString();
+      matchesDate = selectedDate === lectureDate;
+    }
+
+    return matchesSearch && matchesBatch && matchesDate;
   });
 
   return (
@@ -73,62 +94,54 @@ const InstructorLectures = () => {
       className="instructor-lectures-page"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      style={{ padding: '2rem' }}
     >
-      <div className="card mb-6" style={{ padding: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ display: 'flex', gap: '1rem', flex: 1 }}>
-          <SearchInput 
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onClear={() => setSearchQuery('')}
-            placeholder="Search by title or batch..."
-          />
-          <Button variant="secondary" icon={Filter}>
-            Filter
+      <FilterBar 
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        filterBatch={filterBatch}
+        setFilterBatch={setFilterBatch}
+        batches={batches}
+        filterDate={filterDate}
+        setFilterDate={setFilterDate}
+        placeholder="Search lectures..."
+        actionButton={
+          <Button variant="primary" onClick={() => navigate('/instructor/lectures/create')} icon={Plus}>
+            Create New Lecture
           </Button>
-        </div>
-        
-        <Button variant="primary" onClick={() => navigate('/instructor/lectures/create')} icon={Plus}>
-          Create New Lecture
-        </Button>
-      </div>
+        }
+      />
 
-      <div className="lectures-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))', gap: '1.5rem' }}>
+      <div className="lectures-grid">
         {filteredLectures.map(lecture => (
-          <div key={lecture._id} className="card lecture-manage-card" style={{ padding: '1.5rem', position: 'relative', overflow: 'hidden' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
-              <div style={{ 
-                backgroundColor: lecture.type === 'video' ? 'var(--primary-50)' : lecture.type === 'meeting' ? 'rgba(34, 197, 94, 0.1)' : 'rgba(168, 85, 247, 0.1)',
-                color: lecture.type === 'video' ? 'var(--primary)' : lecture.type === 'meeting' ? '#15803d' : '#7e22ce',
-                padding: '0.75rem',
-                borderRadius: '12px'
-              }}>
+          <div key={lecture._id} className="card lecture-manage-card">
+            <div className="lecture-card-top">
+              <div className={`lecture-type-icon type-${lecture.type}`}>
                 {lecture.type === 'video' ? <PlayCircle size={24} /> : lecture.type === 'meeting' ? <Video size={24} /> : <LinkIcon size={24} />}
               </div>
-              <div className="batch-badge" style={{ backgroundColor: 'var(--primary-50)', color: 'var(--primary)', padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 700 }}>
+              <div className="batch-badge">
                 {lecture.publishToAll ? 'GLOBAL' : (lecture.batches && lecture.batches.length > 0 ? `${lecture.batches.length} BATCHES` : 'NO BATCH')}
               </div>
             </div>
 
-            <h3 style={{ fontSize: '18px', fontWeight: 700, marginBottom: '0.25rem', color: 'var(--text-main)' }}>{lecture.title}</h3>
-            <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '0.75rem', fontWeight: 500 }}>
+            <h3 className="lecture-card-title">{lecture.title}</h3>
+            <div className="lecture-card-batches">
               {lecture.publishToAll ? 'All Students' : lecture.batches?.join(', ')}
             </div>
             
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem', color: 'var(--text-muted)', fontSize: '13px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <div className="lecture-card-meta">
+              <div className="meta-item">
                 <Calendar size={14} /> {new Date(lecture.openDate).toLocaleDateString()}
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <div className="meta-item">
                 <FileText size={14} /> {lecture.resources?.length || 0} Materials
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '0.75rem', marginTop: 'auto' }}>
-              <Button variant="secondary" size="sm" style={{ flex: 1 }} onClick={() => navigate(`/instructor/lectures/edit/${lecture._id}`)} icon={Edit2}>
+            <div className="lecture-card-actions">
+              <Button variant="secondary" size="sm" className="edit-btn" onClick={() => navigate(`/instructor/lectures/edit/${lecture._id}`)} icon={Edit2}>
                 Edit
               </Button>
-              <Button variant="secondary" size="sm" className="text-danger" style={{ color: '#ef4444' }} onClick={() => openDeleteModal(lecture)} icon={Trash2} />
+              <Button variant="secondary" size="sm" className="delete-btn" onClick={() => openDeleteModal(lecture)} icon={Trash2} />
             </div>
           </div>
         ))}

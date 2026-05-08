@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { apiFetch } from '../../utils/api';
 import Button from '../../components/ui/Button';
+import FilterBar from '../../components/ui/FilterBar';
 import './AdminUsers.css';
 
 const AdminUsers = () => {
@@ -14,11 +15,15 @@ const AdminUsers = () => {
   const [showModal, setShowModal] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [batchFilter, setBatchFilter] = useState('');
+  const [batchFilter, setBatchFilter] = useState('All');
 
   const [usersList, setUsersList] = useState([]);
   const [batches, setBatches] = useState([]);
   const [creationPermissions, setCreationPermissions] = useState({
+    publishAssignments: true,
+    publishLectures: true,
+    publishResources: true,
+    publishGroupTask: true,
     viewStudents: true
   });
   const [courses, setCourses] = useState([]);
@@ -34,7 +39,7 @@ const AdminUsers = () => {
 
   const fetchUsers = async () => {
     try {
-      const res = await apiFetch('/users');
+      const res = await apiFetch('/users?fields=name,email,role,code,batch,course,isActive');
       const json = await res.json();
       setUsersList(json.data || []);
     } catch (err) {
@@ -66,7 +71,7 @@ const AdminUsers = () => {
     const matchesTab = u.role === activeTab;
     const matchesSearch = u.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       u.email.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesBatch = batchFilter ? u.batch === batchFilter : true;
+    const matchesBatch = batchFilter === 'All' ? true : u.batch === batchFilter;
     return matchesTab && matchesSearch && matchesBatch;
   });
 
@@ -162,54 +167,31 @@ const AdminUsers = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
     >
-      <div className="card admin-table-card" style={{ marginTop: '1rem' }}>
-        <div className="admin-table-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-            <div className="search-box-small">
-              <Search size={16} className="search-icon-small" />
-              <input
-                type="text"
-                placeholder="Search users..."
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                className="search-input-small"
-              />
-            </div>
-            
-            <div className="admin-tabs" style={{ margin: 0 }}>
-              {['student', 'instructor', 'admin'].map(tab => (
-                <button
-                  key={tab}
-                  className={`admin-tab-btn ${activeTab === tab ? 'active' : ''}`}
-                  onClick={() => setActiveTab(tab)}
-                >
-                  {tab.charAt(0).toUpperCase() + tab.slice(1)}s
-                </button>
-              ))}
-            </div>
-
-            {activeTab === 'student' && (
-              <select 
-                className="input-field" 
-                style={{ width: '150px', padding: '6px 12px', height: '38px', fontSize: '13px' }}
-                value={batchFilter}
-                onChange={e => setBatchFilter(e.target.value)}
-              >
-                <option value="">All Batches</option>
-                {batches.map(b => (
-                  <option key={b._id} value={b.name}>{b.name}</option>
+      <div className="card admin-table-card">
+          <FilterBar 
+            searchTerm={searchQuery}
+            setSearchTerm={setSearchQuery}
+            showFilters={false}
+            placeholder={`Search ${activeTab}s...`}
+            actionButton={
+              <Button variant="primary" onClick={handleCreate} icon={Plus}>
+                Add {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}
+              </Button>
+            }
+            rightElement={
+              <div className="admin-tabs">
+                {['student', 'instructor', 'admin'].map(tab => (
+                  <button
+                    key={tab}
+                    className={`admin-tab-btn ${activeTab === tab ? 'active' : ''}`}
+                    onClick={() => setActiveTab(tab)}
+                  >
+                    {tab.charAt(0).toUpperCase() + tab.slice(1)}s
+                  </button>
                 ))}
-              </select>
-            )}
-          </div>
-
-          <div className="admin-table-actions">
-            <Button variant="secondary" size="sm" icon={Filter} />
-            <Button icon={Plus} onClick={handleCreate}>
-              Add New User
-            </Button>
-          </div>
-        </div>
+              </div>
+            }
+          />
 
         <div className="table-container">
           <table className="premium-table">
@@ -392,6 +374,15 @@ const AdminUsers = () => {
                           onChange={e => setCreationPermissions(prev => ({ ...prev, publishResources: e.target.checked }))}
                         />
                         <label htmlFor="p-res" style={{ fontSize: '12px', cursor: 'pointer' }}>Publish Resources</label>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <input
+                          type="checkbox"
+                          id="p-group"
+                          checked={creationPermissions.publishGroupTask}
+                          onChange={e => setCreationPermissions(prev => ({ ...prev, publishGroupTask: e.target.checked }))}
+                        />
+                        <label htmlFor="p-group" style={{ fontSize: '12px', cursor: 'pointer' }}>Publish Group Tasks</label>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <input

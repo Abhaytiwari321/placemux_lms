@@ -57,7 +57,7 @@ const StudentAssignmentView = () => {
         return;
       }
       try {
-        const res = await apiFetch(`/submissions/student/${id}/${user._id}`);
+        const res = await apiFetch(`/submissions/student/${id}/${user.id}`);
         if (res.ok) {
           const json = await res.json();
           if (json.data) {
@@ -200,7 +200,7 @@ const StudentAssignmentView = () => {
         method: 'POST',
         body: JSON.stringify({
           assignmentId: id,
-          studentId: user?._id,
+          studentId: user?.id,
           studentName: user?.name,
           studentEmail: user?.email,
           answers,

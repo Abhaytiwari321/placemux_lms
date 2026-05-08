@@ -33,6 +33,7 @@ const EditAssignment = () => {
     title: "",
     batch: "",
     course: "",
+    publishToAll: false,
     description: "",
     startDate: "",
     endDate: "",
@@ -103,6 +104,7 @@ const EditAssignment = () => {
         title: data.title || "",
         batch: data.batch || "",
         course: data.course || "",
+        publishToAll: data.publishToAll || false,
         description: data.description || "",
         startDate: formatDateForInput(data.startDate),
         endDate: formatDateForInput(data.endDate),
@@ -220,7 +222,7 @@ const EditAssignment = () => {
       toast.error("Title is required");
       return false;
     }
-    if (!formData.batch) {
+    if (!formData.publishToAll && !formData.batch) {
       toast.error("Batch is required");
       return false;
     }
@@ -454,42 +456,58 @@ const EditAssignment = () => {
               <h3 className="pm-form-section-title"><Users size={18} /> Visibility</h3>
               
               <div className="input-group">
-                <label className="input-label">Target Batch *</label>
-                <select
-                  name="batch"
-                  className="input-field"
-                  value={formData.batch}
-                  onChange={handleFieldChange}
-                  required
-                >
-                  <option value="">Select Batch</option>
-                  {batches.map((batch) => (
-                    <option key={batch._id} value={batch.name}>
-                      {batch.name}
-                    </option>
-                  ))}
-                </select>
+                <label className="checkbox-card">
+                  <input 
+                    type="checkbox" 
+                    name="publishToAll" 
+                    checked={formData.publishToAll} 
+                    onChange={(e) => setFormData(prev => ({ ...prev, publishToAll: e.target.checked }))} 
+                  />
+                  <span style={{ fontWeight: 600, color: 'var(--primary)', fontSize: '14px' }}>Publish to All Batches</span>
+                </label>
               </div>
 
-              <div className="input-group">
-                <label className="input-label">Course (Optional)</label>
-                <select
-                  name="course"
-                  className="input-field"
-                  value={formData.course}
-                  onChange={handleFieldChange}
-                >
-                  <option value="">All Courses</option>
-                  {(batches.find(b => b.name === formData.batch)?.courses || []).map((code) => {
-                    const course = courses.find(c => c.code === code) || { name: code, code };
-                    return (
-                      <option key={course.code} value={course.code}>
-                        {course.name}
+              {!formData.publishToAll && (
+                <div className="input-group">
+                  <label className="input-label">Target Batch *</label>
+                  <select
+                    name="batch"
+                    className="input-field"
+                    value={formData.batch}
+                    onChange={handleFieldChange}
+                    required={!formData.publishToAll}
+                  >
+                    <option value="">Select Batch</option>
+                    {batches.map((batch) => (
+                      <option key={batch._id} value={batch.name}>
+                        {batch.name}
                       </option>
-                    );
-                  })}
-                </select>
-              </div>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {!formData.publishToAll && (
+                <div className="input-group">
+                  <label className="input-label">Course (Optional)</label>
+                  <select
+                    name="course"
+                    className="input-field"
+                    value={formData.course}
+                    onChange={handleFieldChange}
+                  >
+                    <option value="">All Courses</option>
+                    {(batches.find(b => b.name === formData.batch)?.courses || []).map((code) => {
+                      const course = courses.find(c => c.code === code) || { name: code, code };
+                      return (
+                        <option key={course.code} value={course.code}>
+                          {course.name}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
+              )}
             </div>
 
             <div className="pm-form-section">

@@ -88,35 +88,41 @@ const InstructorDashboard = () => {
       <div className="card" style={{ maxWidth: '600px', margin: '0 auto' }}>
         <h2 className="section-title mb-4">Quick Actions</h2>
         <div style={{display: 'flex', flexDirection: 'column', gap: '1rem'}}>
-          <button className="btn btn-outline" style={{justifyContent: 'flex-start', padding: '1rem', borderStyle: 'dashed'}} onClick={() => navigate('/instructor/assignments/create')}>
-            <div style={{backgroundColor: 'var(--primary-50)', padding: '0.5rem', borderRadius: '8px', marginRight: '1rem'}}>
-              <FileText size={20} color="var(--primary)" />
-            </div>
-            <div style={{textAlign: 'left'}}>
-              <div style={{fontWeight: 600, color: 'var(--text-main)', fontSize: '14px'}}>Create New Assignment</div>
-              <div style={{fontSize: '12px', color: 'var(--text-muted)'}}>Upload videos and set deadlines</div>
-            </div>
-          </button>
+          {user?.permissions?.publishAssignments && (
+            <button className="btn btn-outline" style={{justifyContent: 'flex-start', padding: '1rem', borderStyle: 'dashed'}} onClick={() => navigate('/instructor/assignments/create')}>
+              <div style={{backgroundColor: 'var(--primary-50)', padding: '0.5rem', borderRadius: '8px', marginRight: '1rem'}}>
+                <FileText size={20} color="var(--primary)" />
+              </div>
+              <div style={{textAlign: 'left'}}>
+                <div style={{fontWeight: 600, color: 'var(--text-main)', fontSize: '14px'}}>Create New Assignment</div>
+                <div style={{fontSize: '12px', color: 'var(--text-muted)'}}>Upload videos and set deadlines</div>
+              </div>
+            </button>
+          )}
           
-          <button className="btn btn-outline" style={{justifyContent: 'flex-start', padding: '1rem', borderStyle: 'dashed'}} onClick={() => navigate('/instructor/lectures/create')}>
-            <div style={{backgroundColor: 'var(--warning-light)', padding: '0.5rem', borderRadius: '8px', marginRight: '1rem'}}>
-              <Video size={20} color="var(--warning)" />
-            </div>
-            <div style={{textAlign: 'left'}}>
-              <div style={{fontWeight: 600, color: 'var(--text-main)', fontSize: '14px'}}>Create New Lecture</div>
-              <div style={{fontSize: '12px', color: 'var(--text-muted)'}}>Videos, links, and scheduled content</div>
-            </div>
-          </button>
+          {user?.permissions?.publishLectures && (
+            <button className="btn btn-outline" style={{justifyContent: 'flex-start', padding: '1rem', borderStyle: 'dashed'}} onClick={() => navigate('/instructor/lectures/create')}>
+              <div style={{backgroundColor: 'var(--warning-light)', padding: '0.5rem', borderRadius: '8px', marginRight: '1rem'}}>
+                <Video size={20} color="var(--warning)" />
+              </div>
+              <div style={{textAlign: 'left'}}>
+                <div style={{fontWeight: 600, color: 'var(--text-main)', fontSize: '14px'}}>Create New Lecture</div>
+                <div style={{fontSize: '12px', color: 'var(--text-muted)'}}>Videos, links, and scheduled content</div>
+              </div>
+            </button>
+          )}
 
-          <button className="btn btn-outline" style={{justifyContent: 'flex-start', padding: '1rem', borderStyle: 'dashed'}} onClick={() => navigate('/instructor/create-group-task')}>
-            <div style={{backgroundColor: 'rgba(34, 197, 94, 0.1)', padding: '0.5rem', borderRadius: '8px', marginRight: '1rem'}}>
-              <Target size={20} color="#22c55e" />
-            </div>
-            <div style={{textAlign: 'left'}}>
-              <div style={{fontWeight: 600, color: 'var(--text-main)', fontSize: '14px'}}>Create Group Task</div>
-              <div style={{fontSize: '12px', color: 'var(--text-muted)'}}>Assign specific tasks to student groups</div>
-            </div>
-          </button>
+          {user?.permissions?.publishGroupTask && (
+            <button className="btn btn-outline" style={{justifyContent: 'flex-start', padding: '1rem', borderStyle: 'dashed'}} onClick={() => navigate('/instructor/create-group-task')}>
+              <div style={{backgroundColor: 'rgba(34, 197, 94, 0.1)', padding: '0.5rem', borderRadius: '8px', marginRight: '1rem'}}>
+                <Target size={20} color="#22c55e" />
+              </div>
+              <div style={{textAlign: 'left'}}>
+                <div style={{fontWeight: 600, color: 'var(--text-main)', fontSize: '14px'}}>Create Group Task</div>
+                <div style={{fontSize: '12px', color: 'var(--text-muted)'}}>Assign specific tasks to student groups</div>
+              </div>
+            </button>
+          )}
         </div>
       </div>
     </motion.div>

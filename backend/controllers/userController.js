@@ -19,6 +19,11 @@ async function getNextCode(prefix) {
 
 const createUser = async (req, res) => {
   try {
+    // RBAC Check: Only admins can create users
+    if (req.user.role !== 'admin') {
+      return sendError(res, CLIENT_ERROR.FORBIDDEN.status, 'Access denied: Only admins can create users', 'FORBIDDEN');
+    }
+
     const { name, email, password, role, batch, course, permissions, dateOfBirth, phone, address } = req.body;
     
     // Check if email exists
@@ -37,11 +42,18 @@ const createUser = async (req, res) => {
       code = await getNextCode('INS');
     }
 
-    const user = new User({
-      name, email, password, role, batch, course, code, permissions,
+    const userData = {
+      name, email, password, role, batch, course, code,
       dateOfBirth, phone, address,
       isActive: true
-    });
+    };
+
+    // Only include permissions if not a student
+    if (role !== 'student') {
+      userData.permissions = permissions;
+    }
+
+    const user = new User(userData);
 
     await user.save();
 
@@ -84,6 +96,12 @@ const createUser = async (req, res) => {
 
 const updateUser = async (req, res) => {
   try {
+    // RBAC Check: Only admins can update other users. 
+    // (Self-update could be added later if needed, but current UI is Admin only)
+    if (req.user.role !== 'admin') {
+      return sendError(res, CLIENT_ERROR.FORBIDDEN.status, 'Access denied: Only admins can update user profiles', 'FORBIDDEN');
+    }
+
     const { name, password, permissions, isActive, dateOfBirth, phone, address, course, batch } = req.body;
     
     const user = await User.findById(req.params.id);
@@ -93,7 +111,11 @@ const updateUser = async (req, res) => {
 
     if (name) user.name = name;
     if (password) user.password = password;
-    if (permissions) user.permissions = permissions;
+    
+    // Only update permissions if not a student
+    if (permissions && user.role !== 'student') {
+      user.permissions = permissions;
+    }
     if (isActive !== undefined) user.isActive = isActive;
     if (dateOfBirth) user.dateOfBirth = dateOfBirth;
     if (phone) user.phone = phone;
@@ -110,6 +132,11 @@ const updateUser = async (req, res) => {
 
 const getUserById = async (req, res) => {
   try {
+    // RBAC Check: Only admins, instructors, or the user themselves can view a profile
+    if (req.user.role !== 'admin' && req.user.role !== 'instructor' && req.user.id !== req.params.id) {
+      return sendError(res, CLIENT_ERROR.FORBIDDEN.status, 'Access denied', 'FORBIDDEN');
+    }
+
     const user = await User.findById(req.params.id);
     if (!user) {
       return sendError(res, CLIENT_ERROR.NOT_FOUND.status, 'User not found', 'USER_NOT_FOUND');
@@ -122,9 +149,20 @@ const getUserById = async (req, res) => {
 
 const getAllUsers = async (req, res) => {
   try {
-    const { role } = req.query;
+    // RBAC Check: Only admins or instructors with viewStudents permission can list all users
+    if (req.user.role !== 'admin' && (req.user.role !== 'instructor' || !req.user.permissions?.viewStudents)) {
+      return sendError(res, CLIENT_ERROR.FORBIDDEN.status, 'Access denied: You do not have permission to view users', 'FORBIDDEN');
+    }
+
+    const { role, fields } = req.query;
     const query = role ? { role } : {};
-    const users = await User.find(query);
+    
+    let dbQuery = User.find(query);
+    if (fields) {
+      dbQuery = dbQuery.select(fields.split(',').join(' '));
+    }
+    
+    const users = await dbQuery;
     return sendSuccess(res, SUCCESS.OK.status, 'Users fetched successfully', users, users.length);
   } catch (err) {
     return sendError(res, 500, err.message);
@@ -180,6 +218,11 @@ const loginUser = async (req, res) => {
 
 const toggleUserStatus = async (req, res) => {
   try {
+    // RBAC Check: Only admins can toggle user status
+    if (req.user.role !== 'admin') {
+      return sendError(res, CLIENT_ERROR.FORBIDDEN.status, 'Access denied: Only admins can toggle user status', 'FORBIDDEN');
+    }
+
     const user = await User.findById(req.params.id);
     if (!user) {
       return sendError(res, CLIENT_ERROR.NOT_FOUND.status, 'User not found', 'USER_NOT_FOUND');
@@ -195,6 +238,11 @@ const toggleUserStatus = async (req, res) => {
 
 const deleteUser = async (req, res) => {
   try {
+    // RBAC Check: Only admins can delete users
+    if (req.user.role !== 'admin') {
+      return sendError(res, CLIENT_ERROR.FORBIDDEN.status, 'Access denied: Only admins can delete users', 'FORBIDDEN');
+    }
+
     const user = await User.findByIdAndDelete(req.params.id);
     if (!user) {
       return sendError(res, CLIENT_ERROR.NOT_FOUND.status, 'User not found', 'USER_NOT_FOUND');
@@ -217,7 +265,7 @@ const forgotPassword = async (req, res) => {
     // Generate reset token
     const resetToken = crypto.randomBytes(20).toString('hex');
     user.resetPasswordToken = crypto.createHash('sha256').update(resetToken).digest('hex');
-    user.resetPasswordExpires = Date.now() + 10 * 60 * 1000; // 10 minutes
+    user.resetPasswordExpires = Date.now() + 30 * 60 * 1000; // 30 minutes
 
     await user.save();
 
@@ -236,7 +284,7 @@ const forgotPassword = async (req, res) => {
             <p>We received a request to reset your password for your Placemux LMS account.</p>
             <p>Click the button below to set a new password:</p>
             <a href="${resetUrl}" style="display: inline-block; padding: 12px 24px; background-color: #2563eb; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold; margin: 20px 0;">Reset Password</a>
-            <p>This link will expire in 10 minutes.</p>
+            <p>This link will expire in 30 minutes.</p>
             <p style="color: #6b7280; font-size: 14px;">If you did not request this, please ignore this email and your password will remain unchanged.</p>
           </div>
         `
@@ -281,8 +329,20 @@ const resetPassword = async (req, res) => {
 
 const getStudentsByBatch = async (req, res) => {
   try {
+    // RBAC Check: Only admins or instructors with viewStudents permission can view batch students
+    if (req.user.role !== 'admin' && (req.user.role !== 'instructor' || !req.user.permissions?.viewStudents)) {
+      return sendError(res, CLIENT_ERROR.FORBIDDEN.status, 'Access denied: You do not have permission to view student data', 'FORBIDDEN');
+    }
+
     const { batch } = req.params;
-    const students = await User.find({ batch, role: 'student', isActive: true });
+    const { fields } = req.query;
+    
+    let dbQuery = User.find({ batch, role: 'student', isActive: true });
+    if (fields) {
+      dbQuery = dbQuery.select(fields.split(',').join(' '));
+    }
+    
+    const students = await dbQuery;
     return sendSuccess(res, SUCCESS.OK.status, 'Students fetched successfully', students, students.length);
   } catch (err) {
     return sendError(res, 500, err.message);

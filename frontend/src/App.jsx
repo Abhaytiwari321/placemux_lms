@@ -18,6 +18,7 @@ import StudentLearn from "./pages/student/StudentLearn";
 import StudentAssignments from "./pages/student/StudentAssignments";
 import StudentAssignmentView from "./pages/student/StudentAssignmentView";
 import StudentLectureView from "./pages/student/StudentLectureView";
+import StudentResourceView from "./pages/student/StudentResourceView";
 import StudentProfile from "./pages/student/StudentProfile";
 
 // Instructor Pages
@@ -33,6 +34,8 @@ import InstructorProfile from "./pages/instructor/InstructorProfile";
 import CreateGroupTask from "./pages/instructor/CreateGroupTask";
 import EditGroupTask from "./pages/instructor/EditGroupTask";
 import ViewGroupTaskSubmissions from "./pages/instructor/ViewGroupTaskSubmissions";
+import InstructorResources from "./pages/instructor/InstructorResources";
+import CreateResource from "./pages/instructor/CreateResource";
 
 // Admin Pages
 import AdminDashboard from "./pages/admin/AdminDashboard";
@@ -97,6 +100,7 @@ function App() {
             <Route path="assignments" element={<StudentAssignments />} />
             <Route path="assignments/:id" element={<StudentAssignmentView />} />
             <Route path="lectures/:id" element={<StudentLectureView />} />
+            <Route path="resources/:id" element={<StudentResourceView />} />
             <Route path="profile" element={<StudentProfile />} />
           </Route>
 
@@ -124,6 +128,9 @@ function App() {
             <Route path="lectures" element={<InstructorLectures />} />
             <Route path="lectures/create" element={<CreateLecture />} />
             <Route path="lectures/edit/:id" element={<CreateLecture />} />
+            <Route path="resources" element={<InstructorResources />} />
+            <Route path="resources/create" element={<CreateResource />} />
+            <Route path="resources/edit/:id" element={<CreateResource />} />
             <Route path="profile" element={<InstructorProfile />} />
           </Route>
 

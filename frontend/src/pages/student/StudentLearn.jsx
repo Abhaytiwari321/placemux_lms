@@ -3,12 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { Search, PlayCircle, FileText, Link as LinkIcon, Filter, ArrowRight, Video, Star, Target } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { apiFetch } from '../../utils/api';
+import FilterBar from '../../components/ui/FilterBar';
 import './StudentLearn.css';
 
 const StudentLearn = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [filterDate, setFilterDate] = useState('');
   const { user } = useAuth();
   const [dbAssignments, setDbAssignments] = useState([]);
   const [dbLectures, setDbLectures] = useState([]);
@@ -20,11 +22,11 @@ const StudentLearn = () => {
     const fetchData = async () => {
       try {
         const [assignRes, lectRes, resRes, subRes, groupRes] = await Promise.all([
-          apiFetch('/assignments'),
-          apiFetch('/lectures'),
-          apiFetch('/resources'),
-          apiFetch(`/submissions/student/${user?._id}`),
-          apiFetch('/group-tasks')
+          apiFetch('/assignments?fields=title,description,startDate,endDate'),
+          apiFetch('/lectures?fields=title,description,type,openDate,publishToAll,batches,batch'),
+          apiFetch('/resources?fields=title,description,url,createdAt'),
+          apiFetch(`/submissions/student/${user?.id}?fields=assignmentId,grade`),
+          apiFetch('/group-tasks?fields=title,description,startDate,endDate,groupName')
         ]);
 
         const [assignJson, lectJson, resJson, subJson, groupJson] = await Promise.all([
@@ -78,6 +80,13 @@ const StudentLearn = () => {
     // Filter by search
     if (searchQuery && !item.title?.toLowerCase().includes(searchQuery.toLowerCase())) return false;
 
+    // Filter by date
+    if (filterDate) {
+      const selectedDate = new Date(filterDate).toDateString();
+      const itemDate = new Date(item.date).toDateString();
+      if (selectedDate !== itemDate) return false;
+    }
+
     return true;
   });
 
@@ -99,24 +108,19 @@ const StudentLearn = () => {
 
   return (
     <div className="learn-container">
-      <div className="learn-controls-wrapper mb-6">
-        <div className="search-box">
-          <Search size={18} className="search-icon" />
-          <input
-            type="text"
-            placeholder="Search content..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="search-input"
-          />
-        </div>
-        <button className="btn btn-outline filter-btn" onClick={() => alert("Advanced filtering options coming soon.")}>
-          <Filter size={18} />
-          <span>Filters</span>
-        </button>
-      </div>
 
-      <div className="filter-chips mb-8">
+      <FilterBar 
+        searchTerm={searchQuery}
+        setSearchTerm={setSearchQuery}
+        filterBatch={null}
+        setFilterBatch={null}
+        batches={[]}
+        filterDate={filterDate}
+        setFilterDate={setFilterDate}
+        placeholder="Search lectures, assignments, etc..."
+      />
+
+      <div className="tabs-modern mb-8">
         <button
           className={`chip ${activeTab === 'all' ? 'active' : ''}`}
           onClick={() => setActiveTab('all')}
@@ -140,6 +144,12 @@ const StudentLearn = () => {
           onClick={() => setActiveTab('resource')}
         >
           Resources
+        </button>
+        <button
+          className={`chip ${activeTab === 'group-task' ? 'active' : ''}`}
+          onClick={() => setActiveTab('group-task')}
+        >
+          Group Tasks
         </button>
       </div>
 
@@ -227,6 +237,8 @@ const StudentLearn = () => {
                       } else {
                         navigate(`/student/lectures/${item._id}`);
                       }
+                    } else if (item.type === 'resource') {
+                      navigate(`/student/resources/${item._id}`);
                     } else {
                       window.open(item.url || '#', '_blank');
                     }

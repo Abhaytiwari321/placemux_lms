@@ -38,7 +38,7 @@ const GroupTaskDetail = () => {
       const res = await apiFetch(`/group-tasks/${id}`);
       if (!res.ok) throw new Error('Task not found');
       const data = await res.json();
-      setTask(data);
+      setTask(data.data);
       
       if (user.role === 'student') {
         checkStudentSubmission(id);
@@ -56,7 +56,7 @@ const GroupTaskDetail = () => {
     try {
       const res = await apiFetch(`/group-tasks/${taskId}/submissions`);
       const data = await res.json();
-      const mySub = data.find(s => s.studentId?._id === user._id);
+      const mySub = data.data?.find(s => s.studentId?._id === user.id || s.studentId === user.id);
       if (mySub) {
         setHasSubmitted(true);
         setSubmissionData(mySub);
@@ -104,7 +104,7 @@ const GroupTaskDetail = () => {
       if (res.ok) {
         const data = await res.json();
         setHasSubmitted(true);
-        setSubmissionData(data);
+        setSubmissionData(data.data);
         toast.success('Group Task submitted!');
       }
     } catch (err) {
@@ -116,6 +116,7 @@ const GroupTaskDetail = () => {
 
 
   if (loading) return <div className="loading-state">Loading group task details...</div>;
+  if (!task) return <div className="loading-state">Task not found</div>;
 
   const isInstructor = user.role === 'instructor';
   const now = new Date();
